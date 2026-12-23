@@ -2575,6 +2575,7 @@
         customTheme: state.customTheme,
         updatedAt: Date.now(),
         pointsResetVersion: Number(state.pointsResetVersion) || 0,
+        accountsResetVersion: Number(state.accountsResetVersion) || 0,
         user: state.user,
         exerciseInputs: state.exerciseInputs,
         dailyLogs: state.dailyLogs,
@@ -2915,12 +2916,45 @@
     ];
 
     const POINTS_RESET_VERSION = 4;
+    const ACCOUNTS_RESET_VERSION = 1;
     const DEMO_ATHLETES = [];
 
     function applyPointsResetIfNeeded(stObj) {
       if (!stObj || typeof stObj !== 'object') return false;
+      let changed = false;
+
+      // One-time full wipe of old cached accounts (except Yushka: FIT-YNXT-69)
+      const accVer = Number(stObj.accountsResetVersion) || 0;
+      if (accVer < ACCOUNTS_RESET_VERSION) {
+        const curUid = stObj.user && stObj.user.id ? String(stObj.user.id).trim().toUpperCase() : '';
+        if (curUid !== 'FIT-YNXT-69' && (stObj.onboarded || curUid)) {
+          stObj.onboarded = false;
+          stObj.onboardingStep = 1;
+          stObj.dailyLogs = {};
+          stObj.exerciseInputs = {};
+          stObj.friends = [];
+          stObj.user = {
+            ...(stObj.user || {}),
+            id: '',
+            name: '',
+            gender: '',
+            age: '',
+            height: '',
+            weight: '',
+            equipment: ['bodyweight'],
+            equipmentDetails: {},
+            injuries: ['none'],
+            conditions: ['none'],
+            trainingFreq: 'regular',
+            repsMode: 'auto'
+          };
+        }
+        stObj.accountsResetVersion = ACCOUNTS_RESET_VERSION;
+        changed = true;
+      }
+
       const curVer = Number(stObj.pointsResetVersion) || 0;
-      if (curVer >= POINTS_RESET_VERSION) return false;
+      if (curVer >= POINTS_RESET_VERSION) return changed;
       if (!stObj.dailyLogs || typeof stObj.dailyLogs !== 'object') stObj.dailyLogs = {};
       Object.keys(stObj.dailyLogs).forEach(ds => {
         const log = stObj.dailyLogs[ds];
@@ -3007,6 +3041,7 @@
         customTheme: { name: 'Моя тема', bg: '#F7F5F2', card: '#FFFFFF', text: '#2C3330', accent: '#C76D8E' },
         updatedAt: 0,
         pointsResetVersion: POINTS_RESET_VERSION,
+        accountsResetVersion: ACCOUNTS_RESET_VERSION,
         user: {
           id: '',
           telegramId: tgUser ? String(tgUser.id) : '',
@@ -3077,6 +3112,7 @@
         customTheme: (s.customTheme && typeof s.customTheme === 'object') ? { ...def.customTheme, ...s.customTheme } : def.customTheme,
         updatedAt: Number(s.updatedAt) || 0,
         pointsResetVersion: Number(s.pointsResetVersion) || 0,
+        accountsResetVersion: Number(s.accountsResetVersion) || 0,
         user: {
           ...def.user,
           ...u,
