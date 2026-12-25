@@ -1630,6 +1630,9 @@
     }
 
     const ADMIN_TG_ID = '546261312';
+    const ADMIN_TG_LOOKUP_URL = 'https://kalfchlparvtwbtpfjrp.supabase.co/functions/v1/get-tg-profile';
+    const adminTgUsernameCache = {};
+
     function isAdminOwner() {
       try {
         return Boolean(typeof tgUser !== 'undefined' && tgUser && String(tgUser.id) === ADMIN_TG_ID);
@@ -1638,26 +1641,74 @@
       }
     }
 
+    function openNativeTgDeepLink(tgId) {
+      const deepLink = `tg://user?id=${tgId}`;
+      try {
+        window.location.href = deepLink;
+      } catch (e) {
+        try { window.open(deepLink, '_self'); } catch (e2) {}
+      }
+    }
+
+    function preloadAdminTgUsernames(rows) {
+      if (!isAdminOwner() || !ADMIN_TG_LOOKUP_URL) return;
+      const initData = (tgApp && typeof tgApp.initData === 'string') ? tgApp.initData : '';
+      if (!initData) return;
+      (rows || []).forEach(p => {
+        const id = p && p.telegramId ? String(p.telegramId).trim() : '';
+        if (!id || !/^\d+$/.test(id) || adminTgUsernameCache[id] !== undefined) return;
+        adminTgUsernameCache[id] = ''; // mark in-flight
+        fetch(ADMIN_TG_LOOKUP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+          body: JSON.stringify({ telegram_id: id })
+        }).then(r => r.ok ? r.json() : null).then(data => {
+          if (data && data.username) adminTgUsernameCache[id] = String(data.username);
+        }).catch(() => {});
+      });
+    }
+
     function openTelegramUserProfile(tgId) {
       const cleanId = String(tgId || '').trim();
       if (!isAdminOwner() || !/^\d+$/.test(cleanId)) return;
-      const deepLink = `tg://user?id=${cleanId}`;
-      try {
-        const a = document.createElement('a');
-        a.href = deepLink;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 100);
-        showToast(`✈️ TG ID: ${cleanId}`);
-      } catch (e) {
-        try {
-          if (tgApp && typeof tgApp.openLink === 'function') tgApp.openLink(deepLink);
-          else window.open(deepLink, '_blank');
-        } catch (e2) {
-          showToast(`ID: ${cleanId}`, 'warn');
+
+      // 1. Instant synchronous Telegram navigation when @username is preloaded
+      const cached = adminTgUsernameCache[cleanId];
+      if (cached) {
+        const tme = `https://t.me/${cached}`;
+        if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+          tgApp.openTelegramLink(tme);
+          return;
         }
+        window.open(tme, '_blank');
+        return;
       }
+
+      // 2. If not preloaded yet, fetch @username via verified Edge Function (HMAC initData)
+      const initData = (tgApp && typeof tgApp.initData === 'string') ? tgApp.initData : '';
+      if (initData && ADMIN_TG_LOOKUP_URL) {
+        fetch(ADMIN_TG_LOOKUP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+          body: JSON.stringify({ telegram_id: cleanId })
+        }).then(res => res.ok ? res.json() : null).then(data => {
+          if (data && data.username) {
+            adminTgUsernameCache[cleanId] = String(data.username);
+            const tme = `https://t.me/${data.username}`;
+            if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+              tgApp.openTelegramLink(tme);
+              return;
+            }
+            window.open(tme, '_blank');
+          } else {
+            openNativeTgDeepLink(cleanId);
+          }
+        }).catch(() => openNativeTgDeepLink(cleanId));
+        return;
+      }
+
+      // 3. Direct native deep-link fallback (zero toast!)
+      openNativeTgDeepLink(cleanId);
     }
 
     function mapSbPlayer(row) {
@@ -2026,6 +2077,7 @@
         const mapped = Array.isArray(data) ? data.map(mapSbPlayer).filter(Boolean) : [];
         sbLeaderboardRows = mapped;
         mapped.forEach(p => { sbFriendsCache[p.id] = p; });
+        preloadAdminTgUsernames(mapped);
         sbLeaderboardKey = modeKey;
         sbLeaderboardFetchedAt = Date.now();
         sbStatus = 'online';
@@ -8059,7 +8111,7 @@
               <div style="width:26px;text-align:center;font-weight:800;">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
               <div style="flex:1;min-width:0;">
                 ${(isAdminOwner() && !p.isMe && p.telegramId && /^\d+$/.test(p.telegramId))
-                  ? `<button type="button" class="lb-admin-tg" data-no-i18n="1" data-tgid="${esc(p.telegramId)}" style="background:none;border:none;padding:0;margin:0;color:inherit;font:inherit;font-weight:800;font-size:14px;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;">${formatDecoratedNameHtml(p.name, p.cosmetics)} <span style="opacity:0.65;font-size:11px;">↗</span></button>`
+                  ? `<a href="tg://user?id=${esc(p.telegramId)}" class="lb-admin-tg" data-no-i18n="1" data-tgid="${esc(p.telegramId)}" style="color:inherit;font:inherit;font-weight:800;font-size:14px;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;display:inline-block;">${formatDecoratedNameHtml(p.name, p.cosmetics)} <span style="opacity:0.65;font-size:11px;">↗</span></a>`
                   : `<div data-no-i18n="1" style="font-weight:800;font-size:14px;">${formatDecoratedNameHtml(p.name, p.cosmetics)}</div>`
                 }
                 <div class="hint" style="font-size:11.5px;">🔥 ${p.streak} дн.</div>
@@ -8083,8 +8135,11 @@
       box.querySelectorAll('.lb-t').forEach(b => b.addEventListener('click', () => { state.ui.lbTab = b.dataset.t; renderLeaderboard(); }));
       box.querySelectorAll('.lb-f').forEach(b => b.addEventListener('click', () => { state.ui.lbFriendsMode = b.dataset.f; renderLeaderboard(); }));
       if (isAdminOwner()) {
-        box.querySelectorAll('.lb-admin-tg').forEach(btn => {
-          btn.addEventListener('click', () => openTelegramUserProfile(btn.dataset.tgid));
+        box.querySelectorAll('.lb-admin-tg').forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            openTelegramUserProfile(link.dataset.tgid);
+          });
         });
       }
     }
