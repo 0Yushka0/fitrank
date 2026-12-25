@@ -1635,6 +1635,10 @@
         const pattern = escapeLikePattern(fmt.nick);
         const url = `${sbBaseUrl()}?select=fit_id,name,telegram_id&name=ilike.${encodeURIComponent(pattern)}&limit=10`;
         const res = await fetch(url, { headers: sbHeaders() });
+        if (res.status === 400 && sbDailyLogsSupported && 'daily_logs' in payload) {
+          sbDailyLogsSupported = false;
+          return await syncPlayerToSupabase(true);
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const myId = safeFitId(excludeFitId);
@@ -2033,6 +2037,151 @@
       }
     }
 
+    let sbDailyLogsSupported = true;
+    let sbDailyLogsPulled = false;
+
+    function estimateKcalFromPoints(pts) {
+      const n = Number(pts) || 0;
+      return n > 0 ? Math.max(1, Math.round(n * 0.25)) : 0;
+    }
+
+    function repairMissingCalories(stObj) {
+      if (!stObj || !stObj.dailyLogs || typeof stObj.dailyLogs !== 'object') return false;
+      let changed = false;
+      Object.keys(stObj.dailyLogs).forEach(ds => {
+        const log = stObj.dailyLogs[ds];
+        if (!log || !Array.isArray(log.exercises)) return;
+        log.exercises.forEach(e => {
+          if (!e || typeof e !== 'object') return;
+          const pts = Number(e.points) || 0;
+          const kcal = Number(e.kcal) || 0;
+          const uid = String(e.uid || '');
+          const name = String(e.name || '');
+          const isRestoredOrSeed = uid.startsWith('sb_restore_') || uid.startsWith('seed_') || name === 'Восстановлено из облака' || name.startsWith('Тренировка за ');
+          if (pts > 0 && kcal <= 0 && isRestoredOrSeed) {
+            e.kcal = estimateKcalFromPoints(pts);
+            changed = true;
+          }
+        });
+      });
+      return changed;
+    }
+
+    function buildSyncableDailyLogs() {
+      const out = {};
+      if (!state || !state.dailyLogs || typeof state.dailyLogs !== 'object') return out;
+      const keys = Object.keys(state.dailyLogs).sort().slice(-120);
+      keys.forEach(ds => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+        const l = state.dailyLogs[ds];
+        if (!l || typeof l !== 'object') return;
+        const steps = Math.max(0, Math.floor(Number(l.steps) || 0));
+        const exercises = Array.isArray(l.exercises) ? l.exercises.filter(e => e && typeof e === 'object').map(e => ({
+          uid: String(e.uid || ''),
+          exId: String(e.exId || ''),
+          name: String(e.name || '').slice(0, 120),
+          reps: Math.max(0, Math.floor(Number(e.reps) || 0)),
+          sets: Math.max(0, Math.floor(Number(e.sets) || 0)),
+          points: Math.max(0, Math.floor(Number(e.points) || 0)),
+          kcal: Math.max(0, Math.round(Number(e.kcal) || 0))
+        })) : [];
+        const isFrozen = Boolean(l.isFrozen);
+        const loginBonusAwarded = Boolean(l.loginBonusAwarded);
+        const loginBonusAmount = Math.max(0, Math.floor(Number(l.loginBonusAmount) || 0));
+        // NOTE: Intentionally omit private `isPeriod` so cycle data never leaves the device / Telegram CloudStorage
+        if (steps > 0 || exercises.length > 0 || isFrozen || loginBonusAwarded) {
+          const entry = { steps, exercises };
+          if (isFrozen) entry.isFrozen = true;
+          if (loginBonusAwarded) { entry.loginBonusAwarded = true; entry.loginBonusAmount = loginBonusAmount; }
+          out[ds] = entry;
+        }
+      });
+      return out;
+    }
+
+    function mergeDailyLogs(cloudLogs) {
+      if (!cloudLogs || typeof cloudLogs !== 'object') return false;
+      if (!state.dailyLogs || typeof state.dailyLogs !== 'object') state.dailyLogs = {};
+      let changed = false;
+      Object.keys(cloudLogs).forEach(ds => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+        const c = cloudLogs[ds];
+        if (!c || typeof c !== 'object') return;
+        if (!state.dailyLogs[ds] || typeof state.dailyLogs[ds] !== 'object') {
+          state.dailyLogs[ds] = { steps: 0, isPeriod: false, exercises: [] };
+          changed = true;
+        }
+        const loc = state.dailyLogs[ds];
+        if (!Array.isArray(loc.exercises)) loc.exercises = [];
+        const cSteps = Math.max(0, Math.floor(Number(c.steps) || 0));
+        if (cSteps > (Number(loc.steps) || 0)) { loc.steps = cSteps; changed = true; }
+        if (c.isFrozen && !loc.isFrozen) { loc.isFrozen = true; changed = true; }
+        if (c.loginBonusAwarded && !loc.loginBonusAwarded) {
+          loc.loginBonusAwarded = true;
+          loc.loginBonusAmount = Math.max(Number(loc.loginBonusAmount) || 0, Number(c.loginBonusAmount) || 0);
+          changed = true;
+        }
+        if (Array.isArray(c.exercises) && c.exercises.length) {
+          const seen = new Set(loc.exercises.map(e => String(e && e.uid || '')));
+          const cloudHasReal = c.exercises.some(e => e && e.uid && !String(e.uid).startsWith('sb_restore_'));
+          if (cloudHasReal) {
+            const beforeLen = loc.exercises.length;
+            loc.exercises = loc.exercises.filter(e => !String(e && e.uid || '').startsWith('sb_restore_'));
+            if (loc.exercises.length !== beforeLen) changed = true;
+          }
+          c.exercises.forEach(ce => {
+            if (!ce || typeof ce !== 'object') return;
+            const cuid = String(ce.uid || '');
+            if (!cuid || seen.has(cuid)) return;
+            if (cuid.startsWith('sb_restore_') && loc.exercises.some(le => !String(le && le.uid || '').startsWith('sb_restore_'))) return;
+            const pts = Math.max(0, Math.floor(Number(ce.points) || 0));
+            const rawKcal = Math.max(0, Math.round(Number(ce.kcal) || 0));
+            loc.exercises.push({
+              uid: cuid,
+              exId: String(ce.exId || 'sq_bw'),
+              name: String(ce.name || ''),
+              reps: Math.max(0, Math.floor(Number(ce.reps) || 0)),
+              sets: Math.max(0, Math.floor(Number(ce.sets) || 0)),
+              points: pts,
+              kcal: (rawKcal <= 0 && pts > 0 && (cuid.startsWith('sb_restore_') || cuid.startsWith('seed_'))) ? estimateKcalFromPoints(pts) : rawKcal
+            });
+            seen.add(cuid);
+            changed = true;
+          });
+        }
+      });
+      if (repairMissingCalories(state)) changed = true;
+      return changed;
+    }
+
+    async function pullMyDailyLogsFromSupabase(force = false) {
+      if (!isSupabaseConfigured() || !state || !state.onboarded || !state.user || !state.user.id) return false;
+      if (!sbDailyLogsSupported) return false;
+      if (!force && sbDailyLogsPulled) return false;
+      sbDailyLogsPulled = true;
+      try {
+        const url = `${sbBaseUrl()}?select=daily_logs&fit_id=eq.${encodeURIComponent(state.user.id)}&limit=1`;
+        const res = await fetch(url, { headers: sbHeaders() });
+        if (res.status === 400) { sbDailyLogsSupported = false; return false; }
+        if (!res.ok) return false;
+        const rows = await res.json();
+        const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+        if (!row || !row.daily_logs) return false;
+        const changed = mergeDailyLogs(row.daily_logs);
+        if (changed) {
+          saveState();
+          saveToTelegramCloud();
+          updateHeader();
+          if (state.ui.activeView === 'calories') renderCalories();
+          else if (state.ui.activeView === 'profile') renderProfile();
+        }
+        return changed;
+      } catch (e) {
+        console.warn('pullMyDailyLogsFromSupabase error:', e);
+        return false;
+      }
+    }
+
     function buildPublicPlayerPayload() {
       if (!state || !state.onboarded || !state.user || !state.user.id) return null;
       const pts = getPointsTotals();
@@ -2048,6 +2197,7 @@
         month_key: getCurrentMonthKey(),
         total_points: Math.max(0, Math.floor(Number(pts.total) || 0)),
         cosmetics: cos,
+        ...(sbDailyLogsSupported ? { daily_logs: buildSyncableDailyLogs() } : {}),
         updated_at: new Date().toISOString()
       };
     }
@@ -2065,7 +2215,8 @@
         monthly_points: payload.monthly_points,
         month_key: payload.month_key,
         total_points: payload.total_points,
-        cosmetics: payload.cosmetics
+        cosmetics: payload.cosmetics,
+        ...(sbDailyLogsSupported && payload.daily_logs ? { daily_logs: payload.daily_logs } : {})
       });
       if (!force && sig === sbLastSyncedSig) return true;
       try {
@@ -3720,7 +3871,7 @@
             reps: 15,
             sets: 3,
             points: 158,
-            kcal: 0
+            kcal: 40
           }]
         };
       }
@@ -9770,8 +9921,13 @@
       if (!isSupabaseConfigured() || !tgUser || !tgUser.id) return false;
       try {
         const tgIdStr = String(tgUser.id).trim();
-        const url = `${sbBaseUrl()}?select=fit_id,telegram_id,name,gender,streak,monthly_points,month_key,total_points,cosmetics,updated_at&telegram_id=eq.${encodeURIComponent(tgIdStr)}&order=total_points.desc,updated_at.desc&limit=1`;
-        const res = await fetch(url, { headers: sbHeaders() });
+        let url = `${sbBaseUrl()}?select=fit_id,telegram_id,name,gender,streak,monthly_points,month_key,total_points,cosmetics,daily_logs,updated_at&telegram_id=eq.${encodeURIComponent(tgIdStr)}&order=total_points.desc,updated_at.desc&limit=1`;
+        let res = await fetch(url, { headers: sbHeaders() });
+        if (res.status === 400) {
+          sbDailyLogsSupported = false;
+          url = `${sbBaseUrl()}?select=fit_id,telegram_id,name,gender,streak,monthly_points,month_key,total_points,cosmetics,updated_at&telegram_id=eq.${encodeURIComponent(tgIdStr)}&order=total_points.desc,updated_at.desc&limit=1`;
+          res = await fetch(url, { headers: sbHeaders() });
+        }
         if (!res.ok) return false;
         const rows = await res.json();
         const row = Array.isArray(rows) && rows.length ? rows[0] : null;
@@ -9818,7 +9974,12 @@
           }
         }
 
-        // Safely restore total points & streak into dailyLogs if local logs are lower/empty
+        // First merge real per-day exercises/steps/calories from Supabase daily_logs if present
+        if (row.daily_logs && typeof row.daily_logs === 'object') {
+          mergeDailyLogs(row.daily_logs);
+        }
+
+        // Safely restore total points & streak into dailyLogs if local logs are still lower/empty
         const sbTotal = Math.max(0, Math.floor(Number(row.total_points) || 0));
         const sbStreak = Math.max(0, Math.floor(Number(row.streak) || 0));
         const localTotals = getPointsTotals();
@@ -9849,7 +10010,7 @@
               reps: 15,
               sets: 1,
               points: exPts,
-              kcal: 0
+              kcal: estimateKcalFromPoints(exPts)
             });
             remaining -= share;
           }
@@ -9909,12 +10070,19 @@
         fetchSupabaseFriendships();
       }
 
+      if (repairMissingCalories(state)) saveState();
+      if (state.onboarded && state.user && state.user.id) {
+        pullMyDailyLogsFromSupabase(false).then(() => { syncPlayerToSupabase(false); });
+      }
+
       loadFromTelegramCloud(async (restored) => {
         if (restored) {
+          if (repairMissingCalories(state)) saveState();
           applyTheme();
           applyStaticTranslations();
           if (state.onboarded) {
             switchView(state.ui.activeView || 'exercises');
+            await pullMyDailyLogsFromSupabase(true);
             syncPlayerToSupabase(true);
             fetchSupabaseFriendships();
             showToast('☁️ Профиль восстановлен из Telegram');
