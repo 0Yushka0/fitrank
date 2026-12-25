@@ -8851,23 +8851,41 @@
         cap(sx - 6, floorY - 6, sx - 18, floorY - 12, 4.6, limbCol, 0.85);
         torso(hx, hy, sx, sy);
         head(sx - 12, sy - 6, 7.8);
-        // Circle center hovering in mid-air
-        const ocx = 152, ocy = 68;
-        const rx = 12, ry = 16;
+        // Circle center hovering in mid-air (big, bold, unmistakable circular orbit + trail + arrowhead!)
+        const ocx = 152, ocy = 64;
+        const rx = 16, ry = 20;
         const fx = ocx + Math.cos(a) * rx;
         const fy = ocy + Math.sin(a) * ry;
-        // Prominent dashed circular path so "circles" is unmistakable even in a still frame!
+        // Subtle dashed full orbit
         ctx.save();
-        ctx.strokeStyle = accent; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = accent; ctx.globalAlpha = 0.45; ctx.lineWidth = 2.2; ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.ellipse(ocx, ocy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
+        // Bright glowing motion trail arc sweeping behind foot
+        ctx.globalAlpha = 0.95; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(ocx, ocy, rx, ry, 0, a - 1.5, a); ctx.stroke();
+        // Fixed curved arrow head on top of orbit showing rotation direction
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(ocx + 4, ocy - ry);
+        ctx.lineTo(ocx - 3, ocy - ry - 4.2);
+        ctx.lineTo(ocx - 3, ocy - ry + 4.2);
+        ctx.closePath();
+        ctx.fill();
+        // Second arrow head on bottom returning left
+        ctx.beginPath();
+        ctx.moveTo(ocx - 4, ocy + ry);
+        ctx.lineTo(ocx + 3, ocy + ry - 4.2);
+        ctx.lineTo(ocx + 3, ocy + ry + 4.2);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
         // Top working leg sweeping around circle
         cap(hx, hy - 1, fx, fy, 7.6, bodyCol);
         foot(fx, fy, -0.2, bodyCol);
-        // Small dot + directional arrow on circle
+        // Bright dot at moving toe tip
         ctx.fillStyle = accent;
-        ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx, fy, 3.6, 0, Math.PI * 2); ctx.fill();
         cap(sx + 8, sy + 3, sx + 28, floorY - 5, 4.6, bodyCol, 0.9);
       } else if (type === 'inner_thigh_lift') {
         // INNER THIGH LIFT (LOWER LEG!): top leg bent & planted flat IN FRONT, straight bottom leg lifts UP!
