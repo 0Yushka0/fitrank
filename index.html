@@ -1184,6 +1184,199 @@
     }
 
     /* Video / GIF Animation Modal */
+    /* WORKOUT PLANNER */
+    .plan-week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .plan-day-pill {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 2px 7px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .plan-day-pill:active { transform: scale(0.96); }
+    .plan-day-pill.today { border-color: var(--accent); }
+    .plan-day-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.14);
+    }
+    .plan-day-abbr { font-size: 12px; font-weight: 800; line-height: 1.1; }
+    .plan-day-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.78;
+      line-height: 1.1;
+      min-height: 13px;
+    }
+    .plan-day-pill.active .plan-day-meta { opacity: 0.95; }
+    .plan-today-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .plan-day-pill.active .plan-today-dot { background: var(--accent-text); }
+
+    .plan-item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .plan-item-card.done-today {
+      border-color: rgba(46, 160, 67, 0.55);
+    }
+    .plan-mini-canvas {
+      width: 60px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .plan-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px 4px;
+    }
+    .plan-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: none;
+      background: var(--bg-card);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .plan-step-val {
+      min-width: 44px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      padding: 0 2px;
+    }
+    .plan-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .plan-icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+    #plan-picker-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 94;
+      background: rgba(24, 28, 26, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    #plan-picker-backdrop.open { display: flex; }
+    #plan-picker-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
+      gap: 10px;
+    }
+    #plan-picker-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      min-height: 160px;
+      padding-right: 2px;
+    }
+    .plan-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+    }
+    .plan-picker-row.in-plan {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .vm-plan-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 8px;
+      width: 100%;
+    }
+    .vm-plan-day-btn {
+      padding: 6px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .vm-plan-day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
     #video-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1311,6 +1504,11 @@
     <!-- 1. УПРАЖНЕНИЯ -->
     <section id="view-exercises" class="view">
       <div id="exercises-content" class="view-inner"></div>
+    </section>
+
+    <!-- 1B. ПЛАН ТРЕНИРОВОК -->
+    <section id="view-plan" class="view">
+      <div id="plan-content" class="view-inner"></div>
     </section>
 
     <!-- 2. КАЛОРИИ -->
@@ -1576,6 +1774,31 @@
       <a id="vm-youtube" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="width:100%;margin-top:10px;">
         Смотреть видео на YouTube →
       </a>
+    </div>
+  </div>
+
+  <!-- WORKOUT PLAN EXERCISE PICKER MODAL -->
+  <div id="plan-picker-backdrop">
+    <div id="plan-picker-sheet" role="dialog" aria-modal="true">
+      <div class="between" style="gap:10px;">
+        <div style="min-width:0;">
+          <div id="plan-picker-sub" class="hint" style="font-size:11.5px;font-weight:800;text-transform:uppercase;">План тренировок</div>
+          <h3 id="plan-picker-title" style="margin:2px 0 0;font-size:17px;font-weight:800;">Добавить упражнения</h3>
+        </div>
+        <button type="button" id="plan-picker-close" class="icon-btn" style="width:34px;height:34px;">✕</button>
+      </div>
+      <input type="text" id="plan-picker-search" class="text-input" placeholder="Поиск упражнения..." style="width:100%;" />
+      <div class="row" style="gap:6px;flex-wrap:wrap;">
+        <button type="button" id="plan-picker-fav" class="pill" style="padding:5px 10px;font-size:11.5px;">⭐ Избранные</button>
+        <button type="button" id="plan-picker-myeq" class="pill" style="padding:5px 10px;font-size:11.5px;">Только под мой инвентарь</button>
+      </div>
+      <div class="grid-2" style="gap:6px;min-width:0;">
+        <select id="plan-picker-group" style="padding:7px 9px;font-size:12px;width:100%;min-width:0;max-width:100%;"></select>
+        <select id="plan-picker-eq" style="padding:7px 9px;font-size:12px;width:100%;min-width:0;max-width:100%;"></select>
+      </div>
+      <div id="plan-picker-count" class="hint" style="font-size:11.5px;font-weight:700;"></div>
+      <div id="plan-picker-list"></div>
+      <button type="button" id="plan-picker-done" class="btn-primary" style="width:100%;">Готово</button>
     </div>
   </div>
 
@@ -2096,6 +2319,14 @@
           out[ds] = entry;
         }
       });
+      if (state && state.workoutPlan) {
+        const wp = normalizeWorkoutPlan(state.workoutPlan);
+        const hasAnyPlan = Object.values(wp).some(d => d.isRest || d.title || (d.items && d.items.length > 0));
+        if (hasAnyPlan) {
+          out._plan = wp;
+          out._planUpdatedAt = Number(state.workoutPlanUpdatedAt) || Date.now();
+        }
+      }
       return out;
     }
 
@@ -2150,6 +2381,18 @@
           });
         }
       });
+      if (cloudLogs._plan && typeof cloudLogs._plan === 'object') {
+        const cloudPlan = normalizeWorkoutPlan(cloudLogs._plan);
+        const cloudTs = Number(cloudLogs._planUpdatedAt) || 0;
+        const localPlan = normalizeWorkoutPlan(state.workoutPlan);
+        const localHasAny = Object.values(localPlan).some(d => d.isRest || d.title || (d.items && d.items.length > 0));
+        const cloudHasAny = Object.values(cloudPlan).some(d => d.isRest || d.title || (d.items && d.items.length > 0));
+        if (cloudHasAny && (!localHasAny || cloudTs > (Number(state.workoutPlanUpdatedAt) || 0))) {
+          state.workoutPlan = cloudPlan;
+          state.workoutPlanUpdatedAt = cloudTs || Date.now();
+          changed = true;
+        }
+      }
       if (repairMissingCalories(state)) changed = true;
       return changed;
     }
@@ -2173,6 +2416,7 @@
           saveToTelegramCloud();
           updateHeader();
           if (state.ui.activeView === 'calories') renderCalories();
+          else if (state.ui.activeView === 'plan') renderPlan();
           else if (state.ui.activeView === 'profile') renderProfile();
         }
         return changed;
@@ -2681,7 +2925,7 @@
 
     const I18N = {
       ru: {
-        nav_exercises: 'Упражнения', nav_calories: 'Калории', nav_cycle: 'Менструальный цикл',
+        nav_exercises: 'Упражнения', nav_plan: 'План тренировок', nav_calories: 'Калории', nav_cycle: 'Менструальный цикл',
         nav_profile: 'Профиль', nav_leaderboard: 'Таблица лидеров', nav_friends: 'Друзья',
         nav_shop: 'Магазин', nav_settings: 'Настройки',
         diff_easy: 'Легко', diff_med: 'Средне', diff_hard: 'Сложно',
@@ -2737,7 +2981,7 @@
         shop_frozen_badge: 'Замороженный день'
       },
       uk: {
-        nav_exercises: 'Вправи', nav_calories: 'Калорії', nav_cycle: 'Менструальний цикл',
+        nav_exercises: 'Вправи', nav_plan: 'План тренувань', nav_calories: 'Калорії', nav_cycle: 'Менструальний цикл',
         nav_profile: 'Профіль', nav_leaderboard: 'Таблиця лідерів', nav_friends: 'Друзі',
         nav_shop: 'Магазин', nav_settings: 'Налаштування',
         diff_easy: 'Легко', diff_med: 'Середньо', diff_hard: 'Важко',
@@ -2793,7 +3037,7 @@
         shop_frozen_badge: 'Заморожений день'
       },
       en: {
-        nav_exercises: 'Exercises', nav_calories: 'Calories', nav_cycle: 'Cycle tracker',
+        nav_exercises: 'Exercises', nav_plan: 'Workout Plan', nav_calories: 'Calories', nav_cycle: 'Cycle tracker',
         nav_profile: 'Profile', nav_leaderboard: 'Leaderboard', nav_friends: 'Friends',
         nav_shop: 'Shop', nav_settings: 'Settings',
         diff_easy: 'Easy', diff_med: 'Medium', diff_hard: 'Hard',
@@ -2970,6 +3214,54 @@
       'Стиль': ['Стиль', 'Style'],
       'Фишки': ['Фішки', 'Perks'],
               'Донат': ['Донат', 'Support'],
+        'План тренировок': ['План тренувань', 'Workout Plan'],
+        'Расписание на неделю': ['Розклад на тиждень', 'Weekly schedule'],
+        '✨ Шаблоны': ['✨ Шаблони', '✨ Templates'],
+        '✨ Готовые шаблоны на неделю': ['✨ Готові шаблони на тиждень', '✨ Weekly workout templates'],
+        'Выберите готовый план — его потом можно менять под себя.': ['Оберіть готовий план — його потім можна змінювати під себе.', 'Pick a starter plan — you can customize every day afterwards.'],
+        'Применить': ['Застосувати', 'Apply'],
+        'Дома без инвентаря (3 дня)': ['Вдома без інвентарю (3 дні)', 'Home bodyweight (3 days)'],
+        'Пн: Ноги · Ср: Верх и спина · Пт: Пресс и кардио': ['Пн: Ноги · Ср: Верх і спина · Пт: Прес і кардіо', 'Mon: Legs · Wed: Upper & back · Fri: Core & cardio'],
+        'Тренировки с гантелями (3 дня)': ['Тренування з гантелями (3 дні)', 'Dumbbell split (3 days)'],
+        'Пн: Ноги · Ср: Верх и руки · Пт: Кор и фуллбоди': ['Пн: Ноги · Ср: Верх і руки · Пт: Кор і фулбоді', 'Mon: Legs · Wed: Upper & arms · Fri: Core & full body'],
+        'Ягодицы и пресс (4 дня)': ['Сідниці та прес (4 дні)', 'Glutes & core (4 days)'],
+        'Пн/Чт: Ягодицы · Вт/Пт: Пресс и ноги · Ср/Сб/Вс: Отдых': ['Пн/Чт: Сідниці · Вт/Пт: Прес і ноги · Ср/Сб/Нд: Відпочинок', 'Mon/Thu: Glutes · Tue/Fri: Core & legs · Wed/Sat/Sun: Rest'],
+        'Понедельник': ['Понеділок', 'Monday'],
+        'Вторник': ['Вівторок', 'Tuesday'],
+        'Среда': ['Середа', 'Wednesday'],
+        'Четверг': ['Четвер', 'Thursday'],
+        'Пятница': ['Пʼятниця', 'Friday'],
+        'Суббота': ['Субота', 'Saturday'],
+        'Воскресенье': ['Неділя', 'Sunday'],
+        '🛌 День отдыха': ['🛌 День відпочинку', '🛌 Rest day'],
+        'День отдыха и восстановления': ['День відпочинку та відновлення', 'Rest & recovery day'],
+        'Мышцы растут во время отдыха. Вы можете снять отметку или добавить лёгкую разминку.': ['Мʼязи ростуть під час відпочинку. Ви можете зняти позначку або додати легку розминку.', 'Muscles grow during rest. Unmark rest day anytime to add exercises.'],
+        'Сделать тренировочным днём': ['Зробити тренувальним днем', 'Make workout day'],
+        'На этот день пока нет упражнений': ['На цей день поки немає вправ', 'No exercises planned for this day'],
+        'Добавьте упражнения из каталога или загрузите готовый недельный шаблон.': ['Додайте вправи з каталогу або завантажте готовий тижневий шаблон.', 'Add exercises from the catalog or load a ready-made weekly template.'],
+        '+ Добавить упражнение': ['+ Додати вправу', '+ Add exercise'],
+        '+ Добавить упражнения': ['+ Додати вправи', '+ Add exercises'],
+        'Добавить упражнения': ['Додати вправи', 'Add exercises'],
+        'Поиск упражнения...': ['Пошук вправи...', 'Search exercises...'],
+        '📋 Копировать': ['📋 Копіювати', '📋 Copy'],
+        'Скопировать тренировку на другой день:': ['Скопіювати тренування на інший день:', 'Copy workout to another day:'],
+        'Название дня (например: Ноги и ягодицы)': ['Назва дня (наприклад: Ноги та сідниці)', 'Day title (e.g. Legs & glutes)'],
+        'Верх тела': ['Верх тіла', 'Upper body'],
+        'Фуллбоди': ['Фулбоді', 'Full body'],
+        'Кардио': ['Кардіо', 'Cardio'],
+        'Растяжка и спина': ['Розтяжка і спина', 'Mobility & back'],
+        'Упражнений': ['Вправ', 'Exercises'],
+        'Очки': ['Бали', 'Points'],
+        'Калории': ['Калорії', 'Calories'],
+        'Выполнено сегодня': ['Виконано сьогодні', 'Completed today'],
+        '✓ Выполнить': ['✓ Виконати', '✓ Complete'],
+        '✓ Выполнено': ['✓ Виконано', '✓ Done'],
+        '+ Добавить': ['+ Додати', '+ Add'],
+        '✓ Добавлено': ['✓ Додано', '✓ Added'],
+        'Готово': ['Готово', 'Done'],
+        '📅 В план': ['📅 У план', '📅 Add to plan'],
+        'По фильтру ничего не найдено.': ['За фільтром нічого не знайдено.', 'No exercises match this filter.'],
+        'Список упражнений очищен': ['Список вправ очищено', 'Day workout cleared'],
         'Перекрёстные «молотки» к плечу': ['Перехресні «молотки» до плеча', 'Cross-body hammer curls'],
         'Прогулка фермера с гантелями (за 10 сек)': ['Прогулянка фермера з гантелями (за 10 сек)', 'Dumbbell farmer walk (per 10s)'],
         'Жим гантелей вертикальным хватом': ['Жим гантелей вертикальним хватом', 'Neutral-grip overhead press'],
@@ -3021,6 +3313,36 @@
         'Держите плечи опущенными и прижатыми к скамье.': ['Тримайте плечі опущеними та притиснутими до лави.', 'Keep your shoulders pulled down against the bench.']
     };
     function trPattern(str, lang) {
+      if (typeof str === 'string' && lang !== 'ru') {
+        const mWk = str.match(/^Тренировок в неделю: (\d+) дн\. · Упражнений: (\d+)$/);
+        if (mWk) return lang === 'uk' ? `Тренувань на тиждень: ${mWk[1]} дн. · Вправ: ${mWk[2]}` : `Workouts/week: ${mWk[1]} d · Exercises: ${mWk[2]}`;
+        const mDayToday = str.match(/^(Понедельник|Вторник|Среда|Четверг|Пятница|Суббота|Воскресенье) · сегодня$/);
+        if (mDayToday) {
+          const dm = { 'Понедельник':['Понеділок','Monday'],'Вторник':['Вівторок','Tuesday'],'Среда':['Середа','Wednesday'],'Четверг':['Четвер','Thursday'],'Пятница':['Пʼятниця','Friday'],'Суббота':['Субота','Saturday'],'Воскресенье':['Неділя','Sunday'] };
+          const d = dm[mDayToday[1]];
+          return lang === 'uk' ? `${d[0]} · сьогодні` : `${d[1]} · today`;
+        }
+        const mAddDay = str.match(/^Добавить на (понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)$/i);
+        if (mAddDay) {
+          const dm = { 'понедельник':['понеділок','Monday'],'вторник':['вівторок','Tuesday'],'среду':['середу','Wednesday'],'четверг':['четвер','Thursday'],'пятницу':['пʼятницю','Friday'],'субботу':['суботу','Saturday'],'воскресенье':['неділю','Sunday'] };
+          const d = dm[mAddDay[1].toLowerCase()];
+          return lang === 'uk' ? `Додати на ${d[0]}` : `Add to ${d[1]}`;
+        }
+        const mPkCnt = str.match(/^Найдено: (\d+) · В плане на день: (\d+)$/);
+        if (mPkCnt) return lang === 'uk' ? `Знайдено: ${mPkCnt[1]} · У плані на день: ${mPkCnt[2]}` : `Found: ${mPkCnt[1]} · Planned: ${mPkCnt[2]}`;
+        const mSetsCnt = str.match(/^(\d+) \((\d+) подх\.\)$/);
+        if (mSetsCnt) return lang === 'uk' ? `${mSetsCnt[1]} (${mSetsCnt[2]} підх.)` : `${mSetsCnt[1]} (${mSetsCnt[2]} sets)`;
+        const mDoneCnt = str.match(/^(\d+) из (\d+) \((\d+)%\)$/);
+        if (mDoneCnt) return lang === 'uk' ? `${mDoneCnt[1]} із ${mDoneCnt[2]} (${mDoneCnt[3]}%)` : `${mDoneCnt[1]} of ${mDoneCnt[2]} (${mDoneCnt[3]}%)`;
+        const mLogAll = str.match(/^✅ Выполнить всю тренировку \((\d+)\)$/);
+        if (mLogAll) return lang === 'uk' ? `✅ Виконати все тренування (${mLogAll[1]})` : `✅ Complete full workout (${mLogAll[1]})`;
+        const mStepReps = str.match(/^(\d+) (повт\.|сек)$/);
+        if (mStepReps) return lang === 'uk' ? `${mStepReps[1]} ${mStepReps[2]==='сек'?'сек':'повт.'}` : `${mStepReps[1]} ${mStepReps[2]==='сек'?'sec':'reps'}`;
+        const mStepSets = str.match(/^(\d+) подх\.$/);
+        if (mStepSets) return lang === 'uk' ? `${mStepSets[1]} підх.` : `${mStepSets[1]} sets`;
+        const mKcalTilde = str.match(/^~(\d+) ккал$/);
+        if (mKcalTilde) return lang === 'uk' ? `~${mKcalTilde[1]} ккал` : `~${mKcalTilde[1]} kcal`;
+      }
       if (lang === 'ru' || !str) return str;
       let m;
       if ((m = str.match(/^Шаг (\d+) из (\d+)$/))) {
@@ -3279,6 +3601,7 @@
     function getViewTitle(viewId) {
       const map = {
         exercises: t('nav_exercises'),
+        plan: t('nav_plan'),
         calories: t('nav_calories'),
         cycle: t('nav_cycle'),
         profile: t('nav_profile'),
@@ -3350,6 +3673,8 @@
         dailyLogs: state.dailyLogs,
         friends: state.friends,
         favorites: Array.isArray(state.favorites) ? state.favorites : [],
+        workoutPlan: normalizeWorkoutPlan(state.workoutPlan),
+        workoutPlanUpdatedAt: Number(state.workoutPlanUpdatedAt) || 0,
         shop: state.shop
       };
     }
@@ -3977,6 +4302,38 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
+    function getDefaultWorkoutPlan() {
+      const plan = {};
+      for (let d = 0; d < 7; d++) plan[String(d)] = { title: '', isRest: false, items: [] };
+      return plan;
+    }
+
+    function normalizeWorkoutPlan(raw) {
+      const out = getDefaultWorkoutPlan();
+      if (!raw || typeof raw !== 'object') return out;
+      for (let d = 0; d < 7; d++) {
+        const k = String(d);
+        const day = raw[k];
+        if (!day || typeof day !== 'object') continue;
+        const items = Array.isArray(day.items) ? day.items.filter(it => it && typeof it === 'object' && it.exId).map(it => ({
+          uid: String(it.uid || `pl_${d}_${Math.random().toString(36).slice(2, 8)}`),
+          exId: String(it.exId),
+          reps: Math.max(1, Math.floor(Number(it.reps) || 12)),
+          sets: Math.max(1, Math.min(20, Math.floor(Number(it.sets) || 3)))
+        })) : [];
+        out[k] = {
+          title: typeof day.title === 'string' ? day.title.slice(0, 60) : '',
+          isRest: Boolean(day.isRest),
+          items
+        };
+      }
+      return out;
+    }
+
+    function getTodayWeekdayKey() {
+      return String((new Date().getDay() + 6) % 7);
+    }
+
     function getDefaultState() {
       const now = new Date();
       return {
@@ -4010,6 +4367,8 @@
         dailyLogs: {},
         friends: [],
         favorites: [],
+        workoutPlan: getDefaultWorkoutPlan(),
+        workoutPlanUpdatedAt: 0,
         shop: {
           owned: [],
           freezeBank: 0,
@@ -4078,6 +4437,8 @@
         dailyLogs: (s.dailyLogs && typeof s.dailyLogs === 'object') ? s.dailyLogs : {},
         friends: Array.isArray(s.friends) ? s.friends : def.friends,
         favorites: Array.isArray(s.favorites) ? [...new Set(s.favorites.filter(x => typeof x === 'string'))] : [],
+        workoutPlan: normalizeWorkoutPlan(s.workoutPlan),
+        workoutPlanUpdatedAt: Number(s.workoutPlanUpdatedAt) || 0,
         shop: {
           ...def.shop,
           ...((s.shop && typeof s.shop === 'object') ? s.shop : {}),
@@ -4714,6 +5075,30 @@
         : 0;
 
       return { ...meta, repsNum, setsNum, alreadySets, overFive, points, kcal };
+    }
+
+    function calcExerciseWith(ex, repsVal, setsVal) {
+      const inp = getExInput(ex);
+      const repsNum = Math.max(0, Math.floor(Number(repsVal) || 0));
+      const setsNum = Math.max(0, Math.floor(Number(setsVal) || 0));
+      const meta = getPersonalMeta(ex, inp.nuance);
+      const todayLog = state.dailyLogs[getTodayStr()];
+      const alreadySets = (todayLog && Array.isArray(todayLog.exercises))
+        ? todayLog.exercises.filter(e => e.exId === ex.id).reduce((sum, e) => sum + (Number(e.sets) || 0), 0)
+        : 0;
+      const fullSets = Math.max(0, Math.min(setsNum, 5 - alreadySets));
+      const halfSets = Math.max(0, setsNum - fullSets);
+      const effSets = fullSets + halfSets * 0.5;
+      const effReps = ex.isTimed ? (repsNum / 10) : repsNum;
+      const points = (repsNum > 0 && setsNum > 0)
+        ? Math.max(1, Math.round((ex.b * effReps * effSets) * meta.kPers * meta.kGender * meta.kInv))
+        : 0;
+      const weightKg = Math.max(30, parseNum(state.user.weight) || 65);
+      const durationMin = ex.isTimed ? (repsNum * setsNum) / 60 : (repsNum * setsNum * 2.8) / 60;
+      const kcal = (repsNum > 0 && setsNum > 0)
+        ? Math.max(1, Math.round(((ex.met || 4.0) * 3.5 * weightKg / 200) * durationMin * Math.max(0.85, meta.kInv)))
+        : 0;
+      return { ...meta, repsNum, setsNum, points, kcal };
     }
 
     function getDaySummary(dateStr) {
@@ -5613,6 +5998,7 @@
       if (!nav) return;
       const items = [
         { id: 'exercises', icon: '💪', label: t('nav_exercises') },
+        { id: 'plan', icon: '📅', label: t('nav_plan') },
         { id: 'calories', icon: '🔥', label: t('nav_calories') }
       ];
       if (state.user.gender === 'female') {
@@ -5695,6 +6081,7 @@
       if (target !== 'exercises') stopTileAnimations();
       if (target === 'onboarding') renderOnboarding();
       else if (target === 'exercises') renderExercises();
+      else if (target === 'plan') renderPlan();
       else if (target === 'calories') renderCalories();
       else if (target === 'cycle') renderCycle();
       else if (target === 'profile') renderProfile();
@@ -7347,8 +7734,10 @@
           <span class="diff-badge ${calcNow.diffClass}"><span class="diff-dot"></span>${esc(getDiffText(calcNow.diffLabel))}</span>
           <span class="pill" style="padding:3px 9px;font-size:11px;background:var(--accent-soft);color:var(--accent);">${eqMeta.icon} ${esc(getEqLabel(ex.eq, eqMeta.label))}</span>
           <button type="button" id="vm-fav-toggle" class="pill" style="padding:3px 9px;font-size:11px;cursor:pointer;${isFav ? 'color:#D9A441;border-color:rgba(217,164,65,0.55);background:rgba(217,164,65,0.16);' : ''}">${isFav ? '★ В избранном' : '☆ В избранное'}</button>
+          <button type="button" id="vm-plan-toggle" class="pill" style="padding:3px 9px;font-size:11px;cursor:pointer;">📅 В план</button>
           ${calcNow.kGender > 1 ? `<span class="pill" style="padding:3px 8px;font-size:11px;">Пол ×${calcNow.kGender.toFixed(2)}</span>` : ''}
           ${calcNow.kPers > 1 ? `<span class="pill" style="padding:3px 8px;font-size:11px;background:var(--sand-bg);color:var(--sand-text);">Перс. ×${calcNow.kPers.toFixed(2)}</span>` : ''}
+          <div id="vm-plan-days-wrap" class="vm-plan-days" style="display:none;"></div>
         `;
         const vmFavBtn = document.getElementById('vm-fav-toggle');
         if (vmFavBtn) {
@@ -7357,6 +7746,33 @@
             vmFavBtn.textContent = added ? '★ В избранном' : '☆ В избранное';
             vmFavBtn.style.cssText = `padding:3px 9px;font-size:11px;cursor:pointer;${added ? 'color:#D9A441;border-color:rgba(217,164,65,0.55);background:rgba(217,164,65,0.16);' : ''}`;
             renderExerciseCardsOnly();
+          });
+        }
+        const vmPlanBtn = document.getElementById('vm-plan-toggle');
+        const vmPlanDays = document.getElementById('vm-plan-days-wrap');
+        if (vmPlanBtn && vmPlanDays) {
+          const renderVmPlanDays = () => {
+            const plan = normalizeWorkoutPlan(state.workoutPlan);
+            const abbrs = getWeekdays();
+            vmPlanDays.innerHTML = abbrs.map((ab, idx) => {
+              const dk = String(idx);
+              const has = plan[dk].items.some(it => it.exId === ex.id);
+              return `<button type="button" class="vm-plan-day-btn${has ? ' active' : ''}" data-day="${dk}">${esc(ab)}${has ? ' ✓' : ''}</button>`;
+            }).join('');
+            vmPlanDays.querySelectorAll('.vm-plan-day-btn').forEach(db => {
+              db.addEventListener('click', () => {
+                const dk = db.dataset.day;
+                const added = toggleExerciseInPlanDay(dk, ex);
+                renderVmPlanDays();
+                showToast(added ? `Добавлено в план (${abbrs[Number(dk)]})` : `Удалено из плана (${abbrs[Number(dk)]})`);
+                if (state.ui.activeView === 'plan') renderPlan();
+              });
+            });
+          };
+          vmPlanBtn.addEventListener('click', () => {
+            const open = vmPlanDays.style.display !== 'none';
+            vmPlanDays.style.display = open ? 'none' : 'grid';
+            if (!open) renderVmPlanDays();
           });
         }
       }
@@ -9515,6 +9931,758 @@
       }
 
       ctx.restore();
+    }
+
+    /*************************************************************************
+     * 9B. WEEKLY WORKOUT PLANNER ("ПЛАН ТРЕНИРОВОК")
+     *************************************************************************/
+    const PLAN_DAY_FULL_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+    const PLAN_DAY_ACC_RU = ['понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу', 'воскресенье'];
+    const PLAN_FOCUS_PRESETS = ['Ноги и ягодицы', 'Верх тела', 'Фуллбоди', 'Пресс и кор', 'Кардио', 'Растяжка и спина'];
+
+    const PLAN_TEMPLATES = [
+      {
+        id: 'home_bw_3',
+        title: 'Дома без инвентаря (3 дня)',
+        desc: 'Пн: Ноги · Ср: Верх и спина · Пт: Пресс и кардио',
+        days: {
+          '0': { title: 'Ноги и ягодицы', isRest: false, items: [
+            { exId: 'sq_bw', reps: 15, sets: 3 },
+            { exId: 'side_lunge', reps: 12, sets: 3 },
+            { exId: 'glute_bridge', reps: 15, sets: 3 },
+            { exId: 'side_leg_raise', reps: 15, sets: 3 },
+            { exId: 'wall_sit', reps: 30, sets: 2 }
+          ]},
+          '1': { title: '', isRest: true, items: [] },
+          '2': { title: 'Верх тела и спина', isRest: false, items: [
+            { exId: 'pushup_knees', reps: 12, sets: 3 },
+            { exId: 'bird_dog_bw', reps: 12, sets: 3 },
+            { exId: 'superman', reps: 12, sets: 3 },
+            { exId: 'plank', reps: 30, sets: 3 }
+          ]},
+          '3': { title: '', isRest: true, items: [] },
+          '4': { title: 'Пресс и кардио', isRest: false, items: [
+            { exId: 'jumping_jack', reps: 30, sets: 3 },
+            { exId: 'crunch', reps: 15, sets: 3 },
+            { exId: 'dead_bug', reps: 12, sets: 3 },
+            { exId: 'clamshell_bw', reps: 15, sets: 3 }
+          ]},
+          '5': { title: '', isRest: true, items: [] },
+          '6': { title: '', isRest: true, items: [] }
+        }
+      },
+      {
+        id: 'dumbbells_3',
+        title: 'Тренировки с гантелями (3 дня)',
+        desc: 'Пн: Ноги · Ср: Верх и руки · Пт: Кор и фуллбоди',
+        days: {
+          '0': { title: 'Ноги и ягодицы', isRest: false, items: [
+            { exId: 'goblet_sq', reps: 12, sets: 3 },
+            { exId: 'curtsy_lunge_db', reps: 12, sets: 3 },
+            { exId: 'side_lunge_db', reps: 12, sets: 3 },
+            { exId: 'rdl_db', reps: 12, sets: 3 },
+            { exId: 'calf_raise_db', reps: 15, sets: 3 }
+          ]},
+          '1': { title: '', isRest: true, items: [] },
+          '2': { title: 'Верх тела и руки', isRest: false, items: [
+            { exId: 'db_row', reps: 12, sets: 3 },
+            { exId: 'db_neutral_press', reps: 12, sets: 3 },
+            { exId: 'lat_raise', reps: 12, sets: 3 },
+            { exId: 'hammer_curl', reps: 12, sets: 3 },
+            { exId: 'db_skullcrusher', reps: 12, sets: 3 }
+          ]},
+          '3': { title: '', isRest: true, items: [] },
+          '4': { title: 'Пресс и кор', isRest: false, items: [
+            { exId: 'db_side_bend', reps: 15, sets: 3 },
+            { exId: 'db_russian_twist', reps: 16, sets: 3 },
+            { exId: 'cross_body_hammer_db', reps: 12, sets: 3 },
+            { exId: 'db_farmer_walk', reps: 30, sets: 3 },
+            { exId: 'db_halo', reps: 10, sets: 2 }
+          ]},
+          '5': { title: '', isRest: true, items: [] },
+          '6': { title: '', isRest: true, items: [] }
+        }
+      },
+      {
+        id: 'glutes_core_4',
+        title: 'Ягодицы и пресс (4 дня)',
+        desc: 'Пн/Чт: Ягодицы · Вт/Пт: Пресс и ноги · Ср/Сб/Вс: Отдых',
+        days: {
+          '0': { title: 'Ягодицы', isRest: false, items: [
+            { exId: 'sq_sumo', reps: 15, sets: 3 },
+            { exId: 'glute_bridge', reps: 15, sets: 3 },
+            { exId: 'donkey_kick', reps: 15, sets: 3 },
+            { exId: 'fire_hydrant_bw', reps: 15, sets: 3 }
+          ]},
+          '1': { title: 'Пресс и кор', isRest: false, items: [
+            { exId: 'crunch', reps: 15, sets: 3 },
+            { exId: 'bicycle', reps: 20, sets: 3 },
+            { exId: 'dead_bug', reps: 12, sets: 3 },
+            { exId: 'plank', reps: 30, sets: 3 }
+          ]},
+          '2': { title: '', isRest: true, items: [] },
+          '3': { title: 'Ноги лёжа на боку', isRest: false, items: [
+            { exId: 'side_leg_raise', reps: 15, sets: 3 },
+            { exId: 'inner_thigh_lift', reps: 15, sets: 3 },
+            { exId: 'clamshell_bw', reps: 15, sets: 3 },
+            { exId: 'wall_sit', reps: 30, sets: 2 }
+          ]},
+          '4': { title: 'Кор и баланс', isRest: false, items: [
+            { exId: 'v_up_bw', reps: 12, sets: 3 },
+            { exId: 'side_plank', reps: 20, sets: 2 },
+            { exId: 'bird_dog_bw', reps: 12, sets: 3 },
+            { exId: 'side_lunge', reps: 12, sets: 3 }
+          ]},
+          '5': { title: '', isRest: true, items: [] },
+          '6': { title: '', isRest: true, items: [] }
+        }
+      }
+    ];
+
+    let planShowCopy = false;
+    let planShowTemplates = false;
+    let planPickerState = { dayKey: '0', search: '', onlyFav: false, onlyMyEq: false, group: 'all', eq: 'all' };
+
+    function ensureWorkoutPlan() {
+      state.workoutPlan = normalizeWorkoutPlan(state.workoutPlan);
+      return state.workoutPlan;
+    }
+
+    function touchWorkoutPlan() {
+      state.workoutPlanUpdatedAt = Date.now();
+      saveState();
+    }
+
+    function getDefaultRepsSetsForEx(ex) {
+      const inp = getExInput(ex);
+      const reps = Math.max(1, Math.floor(parseNum(inp.reps) || (ex.isTimed ? 30 : 12)));
+      const sets = Math.max(1, Math.min(10, Math.floor(parseNum(inp.sets) || 3)));
+      return { reps, sets };
+    }
+
+    function toggleExerciseInPlanDay(dayKey, ex) {
+      const plan = ensureWorkoutPlan();
+      const day = plan[String(dayKey)];
+      if (!day) return false;
+      const idx = day.items.findIndex(it => it.exId === ex.id);
+      if (idx >= 0) {
+        day.items.splice(idx, 1);
+        touchWorkoutPlan();
+        return false;
+      }
+      const def = getDefaultRepsSetsForEx(ex);
+      day.isRest = false;
+      day.items.push({
+        uid: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        exId: ex.id,
+        reps: def.reps,
+        sets: def.sets
+      });
+      touchWorkoutPlan();
+      return true;
+    }
+
+    function addExerciseToPlanDay(dayKey, ex) {
+      const plan = ensureWorkoutPlan();
+      const day = plan[String(dayKey)];
+      if (!day) return;
+      const def = getDefaultRepsSetsForEx(ex);
+      day.isRest = false;
+      day.items.push({
+        uid: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        exId: ex.id,
+        reps: def.reps,
+        sets: def.sets
+      });
+      touchWorkoutPlan();
+    }
+
+    function logPlannedExerciseItem(item, silent = false) {
+      const ex = EXERCISES.find(x => x.id === item.exId);
+      if (!ex) return null;
+      const c = calcExerciseWith(ex, item.reps, item.sets);
+      if (c.repsNum <= 0 || c.setsNum <= 0) return null;
+      const today = getTodayStr();
+      const log = ensureDayLog(today);
+      const wasEmpty = log.exercises.length === 0;
+      const stBefore = getStreakStatus();
+      log.exercises.push({
+        uid: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        exId: ex.id,
+        name: ex.name,
+        reps: c.repsNum,
+        sets: c.setsNum,
+        points: c.points,
+        kcal: c.kcal
+      });
+      let extra = '';
+      if (wasEmpty && !log.loginBonusAwarded) {
+        if (state.user.gender === 'female' && log.isPeriod) extra = ' (день цикла: вход +0)';
+        else {
+          const b = getStreakBonusForDay(stBefore.prior + 1);
+          log.loginBonusAwarded = true;
+          log.loginBonusAmount = b;
+          extra = ` · Бонус дня +${b}!`;
+        }
+      }
+      if (!silent) {
+        saveState();
+        updateHeader();
+        syncPlayerToSupabase(true);
+        showToast(`+${c.points} очк. · ${c.kcal} ккал${extra}`);
+      }
+      return { points: c.points, kcal: c.kcal, extra };
+    }
+
+    function isPlanExDoneToday(exId) {
+      const todayLog = state.dailyLogs[getTodayStr()];
+      return Boolean(todayLog && Array.isArray(todayLog.exercises) && todayLog.exercises.some(e => e.exId === exId));
+    }
+
+    function openPlanPickerModal(dayKey) {
+      planPickerState.dayKey = String(dayKey);
+      const backdrop = document.getElementById('plan-picker-backdrop');
+      if (!backdrop) return;
+      const dayIdx = Number(dayKey) || 0;
+      const titleEl = document.getElementById('plan-picker-title');
+      if (titleEl) titleEl.textContent = `Добавить на ${PLAN_DAY_ACC_RU[dayIdx] || ''}`;
+
+      const favLbl = document.getElementById('plan-picker-fav');
+      if (favLbl) favLbl.textContent = `⭐ ${t('frequent')}`;
+      const myEqLbl = document.getElementById('plan-picker-myeq');
+      if (myEqLbl) myEqLbl.textContent = t('only_eq');
+      const grpSel = document.getElementById('plan-picker-group');
+      if (grpSel) {
+        grpSel.innerHTML = `<option value="all">${esc(t('all_muscles'))}</option>` +
+          MUSCLE_GROUPS.map(g => `<option value="${esc(g)}" ${planPickerState.group === g ? 'selected' : ''}>${esc(getGroupLabel(g))}</option>`).join('');
+      }
+      const eqSel = document.getElementById('plan-picker-eq');
+      if (eqSel) {
+        eqSel.innerHTML = `<option value="all">${state.lang === 'en' ? 'All equipment' : (state.lang === 'uk' ? 'Весь інвентар' : 'Весь инвентарь')}</option>` +
+          EQUIPMENT_LIST.map(eq => `<option value="${esc(eq.id)}" ${planPickerState.eq === eq.id ? 'selected' : ''}>${eq.icon} ${esc(getEqLabel(eq.id, eq.label))}</option>`).join('');
+      }
+      const searchEl = document.getElementById('plan-picker-search');
+      if (searchEl) searchEl.value = planPickerState.search;
+      renderPlanPickerList();
+      backdrop.classList.add('open');
+    }
+
+    function closePlanPickerModal() {
+      const backdrop = document.getElementById('plan-picker-backdrop');
+      if (backdrop) backdrop.classList.remove('open');
+      renderPlan();
+    }
+
+    function renderPlanPickerList() {
+      const listEl = document.getElementById('plan-picker-list');
+      const countEl = document.getElementById('plan-picker-count');
+      const favBtn = document.getElementById('plan-picker-fav');
+      const myEqBtn = document.getElementById('plan-picker-myeq');
+      if (!listEl) return;
+
+      if (favBtn) {
+        favBtn.style.background = planPickerState.onlyFav ? 'var(--accent)' : '';
+        favBtn.style.color = planPickerState.onlyFav ? 'var(--accent-text)' : '';
+        favBtn.style.borderColor = planPickerState.onlyFav ? 'var(--accent)' : '';
+      }
+      if (myEqBtn) {
+        myEqBtn.style.background = planPickerState.onlyMyEq ? 'var(--accent)' : '';
+        myEqBtn.style.color = planPickerState.onlyMyEq ? 'var(--accent-text)' : '';
+        myEqBtn.style.borderColor = planPickerState.onlyMyEq ? 'var(--accent)' : '';
+      }
+
+      const plan = ensureWorkoutPlan();
+      const day = plan[planPickerState.dayKey] || { items: [] };
+      const inDayIds = new Set(day.items.map(it => it.exId));
+      const userEqSet = new Set(state.user.equipment || ['bodyweight']);
+      const q = String(planPickerState.search || '').trim().toLowerCase();
+
+      const filtered = EXERCISES.filter(ex => {
+        if (planPickerState.onlyFav && !isFavoriteExercise(ex.id)) return false;
+        if (planPickerState.onlyMyEq && ex.eq !== 'bodyweight' && !userEqSet.has(ex.eq)) return false;
+        if (planPickerState.group !== 'all' && ex.group !== planPickerState.group) return false;
+        if (planPickerState.eq !== 'all' && ex.eq !== planPickerState.eq) return false;
+        if (q) {
+          const ru = String(ex.name || '').toLowerCase();
+          const tr = String(getExName(ex) || '').toLowerCase();
+          const gr = String(ex.group || '').toLowerCase();
+          if (!ru.includes(q) && !tr.includes(q) && !gr.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Найдено: ${filtered.length} · В плане на день: ${day.items.length}`;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="hint" style="text-align:center;padding:24px 8px;">По фильтру ничего не найдено.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.slice(0, 120).map(ex => {
+        const added = inDayIds.has(ex.id);
+        const eqMeta = getEquipmentMeta(ex.eq);
+        const c = calcExercise(ex);
+        return `
+          <div class="plan-picker-row${added ? ' in-plan' : ''}">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:800;font-size:13px;line-height:1.25;">${esc(getExName(ex))}</div>
+              <div class="hint" style="font-size:11px;margin-top:2px;">${eqMeta.icon} ${esc(getGroupLabel(ex.group))} · +${c.points} ${esc(t('pts_short'))} · ${c.kcal} ${esc(t('kcal_short'))}</div>
+            </div>
+            <button type="button" class="pill plan-pick-toggle" data-ex="${esc(ex.id)}" style="flex-shrink:0;padding:6px 11px;font-size:12px;font-weight:800;${added ? 'background:var(--accent);color:var(--accent-text);border-color:var(--accent);' : ''}">${added ? '✓ Добавлено' : '+ Добавить'}</button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.plan-pick-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ex = EXERCISES.find(x => x.id === btn.dataset.ex);
+          if (!ex) return;
+          toggleExerciseInPlanDay(planPickerState.dayKey, ex);
+          renderPlanPickerList();
+        });
+      });
+    }
+
+    function initPlanPickerEvents() {
+      const backdrop = document.getElementById('plan-picker-backdrop');
+      if (!backdrop || backdrop.dataset.bound) return;
+      backdrop.dataset.bound = '1';
+      document.getElementById('plan-picker-close').addEventListener('click', closePlanPickerModal);
+      document.getElementById('plan-picker-done').addEventListener('click', closePlanPickerModal);
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) closePlanPickerModal(); });
+      document.getElementById('plan-picker-search').addEventListener('input', e => {
+        planPickerState.search = e.target.value;
+        renderPlanPickerList();
+      });
+      document.getElementById('plan-picker-fav').addEventListener('click', () => {
+        planPickerState.onlyFav = !planPickerState.onlyFav;
+        renderPlanPickerList();
+      });
+      document.getElementById('plan-picker-myeq').addEventListener('click', () => {
+        planPickerState.onlyMyEq = !planPickerState.onlyMyEq;
+        renderPlanPickerList();
+      });
+      document.getElementById('plan-picker-group').addEventListener('change', e => {
+        planPickerState.group = e.target.value;
+        renderPlanPickerList();
+      });
+      document.getElementById('plan-picker-eq').addEventListener('change', e => {
+        planPickerState.eq = e.target.value;
+        renderPlanPickerList();
+      });
+    }
+
+    function renderPlan() {
+      initPlanPickerEvents();
+      const box = document.getElementById('plan-content');
+      if (!box) return;
+      const plan = ensureWorkoutPlan();
+      const todayKey = getTodayWeekdayKey();
+      const selKey = (state.ui.planDay !== undefined && plan[String(state.ui.planDay)]) ? String(state.ui.planDay) : todayKey;
+      state.ui.planDay = selKey;
+      const selIdx = Number(selKey);
+      const day = plan[selKey];
+      const isToday = selKey === todayKey;
+      const abbrs = getWeekdays();
+
+      let weekTrainDays = 0, weekTotalEx = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = plan[String(i)];
+        if (!d.isRest && d.items.length > 0) {
+          weekTrainDays++;
+          weekTotalEx += d.items.length;
+        }
+      }
+
+      // Compute selected day totals
+      let totalSets = 0, totalPts = 0, totalKcal = 0, doneTodayCount = 0;
+      const resolvedItems = day.items.map(it => {
+        const ex = EXERCISES.find(x => x.id === it.exId);
+        if (!ex) return null;
+        const calc = calcExerciseWith(ex, it.reps, it.sets);
+        const done = isToday && isPlanExDoneToday(ex.id);
+        totalSets += calc.setsNum;
+        totalPts += calc.points;
+        totalKcal += calc.kcal;
+        if (done) doneTodayCount++;
+        return { it, ex, calc, done };
+      }).filter(Boolean);
+
+      const donePct = (isToday && resolvedItems.length > 0) ? Math.round((doneTodayCount / resolvedItems.length) * 100) : 0;
+
+      const weekStripHtml = abbrs.map((ab, i) => {
+        const dk = String(i);
+        const d = plan[dk];
+        const meta = d.isRest ? '🛌' : (d.items.length > 0 ? String(d.items.length) : '·');
+        return `<button type="button" class="plan-day-pill${dk === selKey ? ' active' : ''}${dk === todayKey ? ' today' : ''}" data-day="${dk}">
+          ${dk === todayKey ? '<span class="plan-today-dot"></span>' : ''}
+          <span class="plan-day-abbr">${esc(ab)}</span>
+          <span class="plan-day-meta">${meta}</span>
+        </button>`;
+      }).join('');
+
+      const copyPanelHtml = planShowCopy ? `
+        <div class="card-soft col" style="gap:8px;">
+          <div class="between">
+            <span style="font-size:12.5px;font-weight:800;">Скопировать тренировку на другой день:</span>
+            <button type="button" id="plan-copy-close" class="plan-icon-btn">✕</button>
+          </div>
+          <div class="vm-plan-days">
+            ${abbrs.map((ab, i) => {
+              const dk = String(i);
+              return `<button type="button" class="vm-plan-day-btn plan-copy-target" data-day="${dk}" ${dk === selKey ? 'disabled style="opacity:0.4;"' : ''}>${esc(ab)}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const templatesHtml = planShowTemplates ? `
+        <div class="card col" style="gap:8px;">
+          <div class="between">
+            <span style="font-size:14px;font-weight:800;">✨ Готовые шаблоны на неделю</span>
+            <button type="button" id="plan-tpl-close" class="plan-icon-btn">✕</button>
+          </div>
+          <div class="hint" style="font-size:12px;">Выберите готовый план — его потом можно менять под себя.</div>
+          ${PLAN_TEMPLATES.map(tpl => `
+            <div class="card-soft between" style="gap:10px;">
+              <div style="min-width:0;">
+                <div style="font-weight:800;font-size:13px;">${esc(tpl.title)}</div>
+                <div class="hint" style="font-size:11.5px;margin-top:2px;">${esc(tpl.desc)}</div>
+              </div>
+              <button type="button" class="btn-secondary plan-apply-tpl" data-tpl="${esc(tpl.id)}" style="padding:7px 11px;font-size:12px;flex-shrink:0;">Применить</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const itemsHtml = day.isRest ? `
+        <div class="card col" style="align-items:center;text-align:center;padding:24px 16px;gap:8px;">
+          <div style="font-size:34px;">🛌</div>
+          <div style="font-size:16px;font-weight:800;">День отдыха и восстановления</div>
+          <div class="hint" style="font-size:12.5px;max-width:290px;">Мышцы растут во время отдыха. Вы можете снять отметку или добавить лёгкую разминку.</div>
+          <button type="button" id="plan-unrest-btn" class="btn-secondary" style="margin-top:4px;padding:8px 14px;font-size:13px;">Сделать тренировочным днём</button>
+        </div>
+      ` : (!resolvedItems.length ? `
+        <div class="card col" style="align-items:center;text-align:center;padding:24px 16px;gap:10px;">
+          <div style="font-size:32px;">📋</div>
+          <div style="font-size:15.5px;font-weight:800;">На этот день пока нет упражнений</div>
+          <div class="hint" style="font-size:12.5px;max-width:290px;">Добавьте упражнения из каталога или загрузите готовый недельный шаблон.</div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px;">
+            <button type="button" id="plan-empty-add" class="btn-primary" style="padding:9px 14px;font-size:13px;">+ Добавить упражнения</button>
+            <button type="button" id="plan-empty-tpl" class="btn-secondary" style="padding:9px 14px;font-size:13px;">✨ Шаблоны</button>
+          </div>
+        </div>
+      ` : resolvedItems.map(({ it, ex, calc, done }, idx) => {
+        const eqMeta = getEquipmentMeta(ex.eq);
+        const unitLbl = ex.isTimed ? 'сек' : 'повт.';
+        const stepDelta = ex.isTimed ? 5 : 1;
+        return `
+          <div class="plan-item-card${done ? ' done-today' : ''}">
+            <div class="row" style="gap:10px;align-items:flex-start;">
+              <canvas class="plan-mini-canvas" data-anim="${esc(ex.anim || 'squat')}" data-eq="${esc(ex.eq || '')}" data-ex="${esc(ex.id)}" width="120" height="80"></canvas>
+              <div style="min-width:0;flex:1;cursor:pointer;" class="plan-open-ex" data-ex="${esc(ex.id)}">
+                <div style="font-weight:800;font-size:13.5px;line-height:1.25;"><span style="color:var(--text-muted);">${idx + 1}.</span> <span>${esc(getExName(ex))}</span></div>
+                <div class="hint" style="font-size:11.5px;margin-top:3px;">${eqMeta.icon} ${esc(getGroupLabel(ex.group))}</div>
+                <div style="font-size:11.5px;font-weight:800;color:var(--accent);margin-top:3px;">+${calc.points} ${esc(t('pts_short'))} · ${calc.kcal} ${esc(t('kcal_short'))}</div>
+              </div>
+              <div class="row" style="gap:4px;flex-shrink:0;">
+                <button type="button" class="plan-icon-btn plan-move-up" data-uid="${esc(it.uid)}" ${idx === 0 ? 'disabled' : ''} title="Выше">↑</button>
+                <button type="button" class="plan-icon-btn plan-move-dn" data-uid="${esc(it.uid)}" ${idx === resolvedItems.length - 1 ? 'disabled' : ''} title="Ниже">↓</button>
+                <button type="button" class="plan-icon-btn plan-del-item" data-uid="${esc(it.uid)}" title="Удалить">✕</button>
+              </div>
+            </div>
+            <div class="between" style="gap:6px;flex-wrap:wrap;">
+              <div class="row" style="gap:6px;flex-wrap:wrap;">
+                <div class="plan-stepper">
+                  <button type="button" class="plan-step-btn plan-reps-dec" data-uid="${esc(it.uid)}" data-delta="${stepDelta}">−</button>
+                  <span class="plan-step-val">${it.reps} ${unitLbl}</span>
+                  <button type="button" class="plan-step-btn plan-reps-inc" data-uid="${esc(it.uid)}" data-delta="${stepDelta}">+</button>
+                </div>
+                <div class="plan-stepper">
+                  <button type="button" class="plan-step-btn plan-sets-dec" data-uid="${esc(it.uid)}">−</button>
+                  <span class="plan-step-val">${it.sets} подх.</span>
+                  <button type="button" class="plan-step-btn plan-sets-inc" data-uid="${esc(it.uid)}">+</button>
+                </div>
+              </div>
+              <button type="button" class="pill plan-log-one" data-uid="${esc(it.uid)}" style="padding:6px 11px;font-size:12px;font-weight:800;${done ? 'background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;' : 'background:var(--accent);color:var(--accent-text);border-color:var(--accent);'}">${done ? '✓ Выполнено' : '✓ Выполнить'}</button>
+            </div>
+          </div>
+        `;
+      }).join(''));
+
+      const remainingToday = isToday ? resolvedItems.filter(x => !x.done) : [];
+
+      box.innerHTML = `
+        <div class="between" style="gap:8px;flex-wrap:wrap;">
+          <div>
+            <div class="hint" style="font-weight:700;">Расписание на неделю</div>
+            <div style="font-size:13px;font-weight:800;margin-top:2px;">Тренировок в неделю: ${weekTrainDays} дн. · Упражнений: ${weekTotalEx}</div>
+          </div>
+          <button type="button" id="plan-tpl-btn" class="pill" style="padding:6px 11px;font-size:12px;font-weight:800;">✨ Шаблоны</button>
+        </div>
+
+        <div class="plan-week-strip">${weekStripHtml}</div>
+
+        ${templatesHtml}
+
+        <div class="card col" style="gap:10px;">
+          <div class="between" style="gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:19px;font-weight:800;">${esc(PLAN_DAY_FULL_RU[selIdx])}${isToday ? ' · сегодня' : ''}</div>
+              ${day.title ? `<div class="hint" data-no-i18n="1" style="font-size:12.5px;font-weight:700;color:var(--accent);margin-top:2px;">${esc(day.title)}</div>` : ''}
+            </div>
+            <button type="button" id="plan-rest-toggle" class="pill" style="padding:6px 10px;font-size:11.5px;font-weight:800;${day.isRest ? 'background:var(--accent-soft);color:var(--accent);border-color:var(--accent);' : ''}">🛌 День отдыха</button>
+          </div>
+
+          ${!day.isRest ? `
+            <div class="row" style="gap:6px;">
+              <input type="text" id="plan-day-title" class="text-input" data-no-i18n="1" value="${esc(day.title || '')}" placeholder="Название дня (например: Ноги и ягодицы)" style="flex:1;padding:8px 11px;font-size:12.5px;" />
+            </div>
+            <div class="row" style="gap:5px;flex-wrap:wrap;">
+              ${PLAN_FOCUS_PRESETS.map(pr => `<button type="button" class="pill plan-focus-chip" data-focus="${esc(pr)}" style="padding:3px 9px;font-size:11px;">${esc(pr)}</button>`).join('')}
+            </div>
+          ` : ''}
+
+          ${!day.isRest && resolvedItems.length > 0 ? `
+            <div class="grid-3" style="gap:6px;">
+              <div class="card-soft" style="padding:8px;text-align:center;">
+                <div class="hint" style="font-size:10.5px;">Упражнений</div>
+                <div style="font-weight:800;font-size:15px;">${resolvedItems.length} (${totalSets} подх.)</div>
+              </div>
+              <div class="card-soft" style="padding:8px;text-align:center;">
+                <div class="hint" style="font-size:10.5px;">Очки</div>
+                <div style="font-weight:800;font-size:15px;color:var(--accent);">+${totalPts}</div>
+              </div>
+              <div class="card-soft" style="padding:8px;text-align:center;">
+                <div class="hint" style="font-size:10.5px;">Калории</div>
+                <div style="font-weight:800;font-size:15px;">~${totalKcal} ккал</div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${isToday && !day.isRest && resolvedItems.length > 0 ? `
+            <div class="col" style="gap:5px;">
+              <div class="between" style="font-size:12px;font-weight:700;">
+                <span>Выполнено сегодня</span>
+                <span style="color:var(--accent);">${doneTodayCount} из ${resolvedItems.length} (${donePct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${donePct}%;"></div></div>
+            </div>
+          ` : ''}
+
+          ${!day.isRest ? `
+            <div class="row" style="gap:7px;flex-wrap:wrap;">
+              <button type="button" id="plan-add-btn" class="btn-primary" style="flex:1;padding:10px 12px;font-size:13px;">+ Добавить упражнение</button>
+              ${resolvedItems.length > 0 ? `<button type="button" id="plan-copy-btn" class="btn-secondary" style="padding:10px 12px;font-size:12.5px;">📋 Копировать</button>` : ''}
+              ${resolvedItems.length > 0 ? `<button type="button" id="plan-clear-btn" class="btn-secondary" style="padding:10px 11px;font-size:12.5px;">🗑️</button>` : ''}
+            </div>
+          ` : ''}
+
+          ${copyPanelHtml}
+        </div>
+
+        <div class="col" style="gap:9px;">${itemsHtml}</div>
+
+        ${isToday && !day.isRest && remainingToday.length > 1 ? `
+          <button type="button" id="plan-log-all" class="btn-primary" style="width:100%;padding:13px;font-size:14px;">
+            ✅ Выполнить всю тренировку (${remainingToday.length})
+          </button>
+        ` : ''}
+      `;
+
+      // Render crisp static peak-pose previews on mini canvases
+      box.querySelectorAll('.plan-mini-canvas').forEach(c => {
+        const ctx = c.getContext('2d');
+        if (ctx) drawExerciseAnimation(ctx, 60, 40, 2, c.dataset.anim || 'squat', 0.82, 0.35, c.dataset.eq || '');
+        c.addEventListener('click', () => {
+          const ex = EXERCISES.find(x => x.id === c.dataset.ex);
+          if (ex) openVideoModal(ex);
+        });
+      });
+
+      // Bind weekday strip
+      box.querySelectorAll('.plan-day-pill').forEach(b => b.addEventListener('click', () => {
+        state.ui.planDay = b.dataset.day;
+        planShowCopy = false;
+        saveState();
+        renderPlan();
+      }));
+
+      // Templates toggle & apply
+      const tplBtn = document.getElementById('plan-tpl-btn');
+      if (tplBtn) tplBtn.addEventListener('click', () => { planShowTemplates = !planShowTemplates; renderPlan(); });
+      const tplClose = document.getElementById('plan-tpl-close');
+      if (tplClose) tplClose.addEventListener('click', () => { planShowTemplates = false; renderPlan(); });
+      box.querySelectorAll('.plan-apply-tpl').forEach(b => b.addEventListener('click', () => {
+        const tpl = PLAN_TEMPLATES.find(x => x.id === b.dataset.tpl);
+        if (!tpl) return;
+        const fresh = getDefaultWorkoutPlan();
+        Object.keys(tpl.days).forEach(dk => {
+          const src = tpl.days[dk];
+          fresh[dk] = {
+            title: src.title || '',
+            isRest: Boolean(src.isRest),
+            items: (src.items || []).map((it, idx) => ({
+              uid: `pl_tpl_${dk}_${idx}_${Date.now()}`,
+              exId: it.exId,
+              reps: it.reps,
+              sets: it.sets
+            }))
+          };
+        });
+        state.workoutPlan = fresh;
+        planShowTemplates = false;
+        touchWorkoutPlan();
+        renderPlan();
+        showToast(`Шаблон «${tpl.title}» применён!`);
+      }));
+
+      // Rest day toggle
+      const restBtn = document.getElementById('plan-rest-toggle');
+      if (restBtn) restBtn.addEventListener('click', () => {
+        day.isRest = !day.isRest;
+        planShowCopy = false;
+        touchWorkoutPlan();
+        renderPlan();
+      });
+      const unrestBtn = document.getElementById('plan-unrest-btn');
+      if (unrestBtn) unrestBtn.addEventListener('click', () => {
+        day.isRest = false;
+        touchWorkoutPlan();
+        renderPlan();
+      });
+
+      // Editable day title + focus chips
+      const titleInp = document.getElementById('plan-day-title');
+      if (titleInp) {
+        titleInp.addEventListener('change', () => {
+          day.title = titleInp.value.trim().slice(0, 60);
+          touchWorkoutPlan();
+          renderPlan();
+        });
+      }
+      box.querySelectorAll('.plan-focus-chip').forEach(b => b.addEventListener('click', () => {
+        day.title = b.dataset.focus;
+        touchWorkoutPlan();
+        renderPlan();
+      }));
+
+      // Add / Empty buttons
+      const addBtn = document.getElementById('plan-add-btn');
+      if (addBtn) addBtn.addEventListener('click', () => openPlanPickerModal(selKey));
+      const emptyAdd = document.getElementById('plan-empty-add');
+      if (emptyAdd) emptyAdd.addEventListener('click', () => openPlanPickerModal(selKey));
+      const emptyTpl = document.getElementById('plan-empty-tpl');
+      if (emptyTpl) emptyTpl.addEventListener('click', () => { planShowTemplates = true; renderPlan(); });
+
+      // Copy day
+      const copyBtn = document.getElementById('plan-copy-btn');
+      if (copyBtn) copyBtn.addEventListener('click', () => { planShowCopy = !planShowCopy; renderPlan(); });
+      const copyClose = document.getElementById('plan-copy-close');
+      if (copyClose) copyClose.addEventListener('click', () => { planShowCopy = false; renderPlan(); });
+      box.querySelectorAll('.plan-copy-target').forEach(b => b.addEventListener('click', () => {
+        const targetKey = b.dataset.day;
+        if (targetKey === selKey) return;
+        plan[targetKey] = {
+          title: day.title,
+          isRest: false,
+          items: day.items.map((it, idx) => ({
+            uid: `pl_cp_${targetKey}_${idx}_${Date.now()}`,
+            exId: it.exId,
+            reps: it.reps,
+            sets: it.sets
+          }))
+        };
+        planShowCopy = false;
+        touchWorkoutPlan();
+        renderPlan();
+        showToast(`Скопировано на ${abbrs[Number(targetKey)]}`);
+      }));
+
+      // Clear day
+      const clearBtn = document.getElementById('plan-clear-btn');
+      if (clearBtn) clearBtn.addEventListener('click', () => {
+        day.items = [];
+        touchWorkoutPlan();
+        renderPlan();
+        showToast('Список упражнений очищен');
+      });
+
+      // Open exercise modal on title click
+      box.querySelectorAll('.plan-open-ex').forEach(el => el.addEventListener('click', () => {
+        const ex = EXERCISES.find(x => x.id === el.dataset.ex);
+        if (ex) openVideoModal(ex);
+      }));
+
+      // Reorder, delete, steppers, log single
+      box.querySelectorAll('.plan-move-up').forEach(b => b.addEventListener('click', () => {
+        const idx = day.items.findIndex(x => x.uid === b.dataset.uid);
+        if (idx > 0) {
+          [day.items[idx - 1], day.items[idx]] = [day.items[idx], day.items[idx - 1]];
+          touchWorkoutPlan(); renderPlan();
+        }
+      }));
+      box.querySelectorAll('.plan-move-dn').forEach(b => b.addEventListener('click', () => {
+        const idx = day.items.findIndex(x => x.uid === b.dataset.uid);
+        if (idx >= 0 && idx < day.items.length - 1) {
+          [day.items[idx + 1], day.items[idx]] = [day.items[idx], day.items[idx + 1]];
+          touchWorkoutPlan(); renderPlan();
+        }
+      }));
+      box.querySelectorAll('.plan-del-item').forEach(b => b.addEventListener('click', () => {
+        day.items = day.items.filter(x => x.uid !== b.dataset.uid);
+        touchWorkoutPlan(); renderPlan();
+      }));
+      box.querySelectorAll('.plan-reps-dec').forEach(b => b.addEventListener('click', () => {
+        const it = day.items.find(x => x.uid === b.dataset.uid);
+        if (!it) return;
+        const delta = Number(b.dataset.delta) || 1;
+        it.reps = Math.max(delta, it.reps - delta);
+        touchWorkoutPlan(); renderPlan();
+      }));
+      box.querySelectorAll('.plan-reps-inc').forEach(b => b.addEventListener('click', () => {
+        const it = day.items.find(x => x.uid === b.dataset.uid);
+        if (!it) return;
+        const delta = Number(b.dataset.delta) || 1;
+        it.reps = Math.min(300, it.reps + delta);
+        touchWorkoutPlan(); renderPlan();
+      }));
+      box.querySelectorAll('.plan-sets-dec').forEach(b => b.addEventListener('click', () => {
+        const it = day.items.find(x => x.uid === b.dataset.uid);
+        if (!it) return;
+        it.sets = Math.max(1, it.sets - 1);
+        touchWorkoutPlan(); renderPlan();
+      }));
+      box.querySelectorAll('.plan-sets-inc').forEach(b => b.addEventListener('click', () => {
+        const it = day.items.find(x => x.uid === b.dataset.uid);
+        if (!it) return;
+        it.sets = Math.min(20, it.sets + 1);
+        touchWorkoutPlan(); renderPlan();
+      }));
+      box.querySelectorAll('.plan-log-one').forEach(b => b.addEventListener('click', () => {
+        const it = day.items.find(x => x.uid === b.dataset.uid);
+        if (!it) return;
+        logPlannedExerciseItem(it, false);
+        renderPlan();
+      }));
+
+      const logAllBtn = document.getElementById('plan-log-all');
+      if (logAllBtn) {
+        logAllBtn.addEventListener('click', () => {
+          let sumPts = 0, sumKcal = 0, bonusMsg = '';
+          remainingToday.forEach(({ it }) => {
+            const res = logPlannedExerciseItem(it, true);
+            if (res) { sumPts += res.points; sumKcal += res.kcal; if (res.extra) bonusMsg = res.extra; }
+          });
+          saveState();
+          updateHeader();
+          syncPlayerToSupabase(true);
+          renderPlan();
+          showToast(`Тренировка выполнена! +${sumPts} очк. · ${sumKcal} ккал${bonusMsg}`);
+        });
+      }
     }
 
     /*************************************************************************
