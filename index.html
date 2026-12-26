@@ -1320,7 +1320,8 @@
     #plan-picker-sheet {
       width: 100%;
       max-width: 460px;
-      max-height: 88vh;
+      height: 86vh;
+      max-height: 86vh;
       display: flex;
       flex-direction: column;
       background: var(--bg-card);
@@ -1332,26 +1333,94 @@
     }
     #plan-picker-list {
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex: 1;
-      min-height: 160px;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+      min-height: 0;
       padding-right: 2px;
     }
-    .plan-picker-row {
+    .plan-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      align-items: stretch;
+    }
+    .plan-pick-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card-2);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .plan-pick-tile:active { transform: scale(0.98); }
+    .plan-pick-tile.in-plan {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .plan-pick-stage {
+      position: relative;
+      width: 100%;
+      height: 92px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 11px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
+      justify-content: center;
     }
-    .plan-picker-row.in-plan {
+    .plan-pick-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .plan-pick-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .plan-pick-tile.in-plan .plan-pick-check {
+      background: var(--accent);
       border-color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .plan-pick-body {
+      padding: 8px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .plan-pick-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .plan-pick-tile.in-plan .plan-pick-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
     }
     .vm-plan-days {
       display: grid;
@@ -6079,6 +6148,7 @@
       renderDrawerNav();
 
       if (target !== 'exercises') stopTileAnimations();
+      if (target !== 'plan') stopPlanMiniAnimations();
       if (target === 'onboarding') renderOnboarding();
       else if (target === 'exercises') renderExercises();
       else if (target === 'plan') renderPlan();
@@ -10042,6 +10112,104 @@
     let planShowCopy = false;
     let planShowTemplates = false;
     let planPickerState = { dayKey: '0', search: '', onlyFav: false, onlyMyEq: false, group: 'all', eq: 'all' };
+    let planPickerRafId = null;
+    let planPickerObserver = null;
+    let planPickerVisible = new Set();
+    let planMiniRafId = null;
+
+    function stopPlanPickerAnimations() {
+      if (planPickerRafId) { cancelAnimationFrame(planPickerRafId); planPickerRafId = null; }
+      if (planPickerObserver) { planPickerObserver.disconnect(); planPickerObserver = null; }
+      planPickerVisible.clear();
+    }
+
+    function startPlanPickerAnimations() {
+      stopPlanPickerAnimations();
+      const rootEl = document.getElementById('plan-picker-list');
+      if (!rootEl) return;
+      const canvases = Array.from(rootEl.querySelectorAll('.plan-pick-canvas'));
+      if (!canvases.length) return;
+
+      const drawOne = (canvas, t, p) => {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.max(120, Math.round(rect.width || 160));
+        const cssH = Math.max(76, Math.round(rect.height || 92));
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const tw = Math.round(cssW * dpr), th = Math.round(cssH * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        drawExerciseAnimation(ctx, cssW, cssH, dpr, canvas.dataset.anim || 'squat', p, t, canvas.dataset.eq || '');
+      };
+
+      // Draw initial crisp peak frame immediately for first visible batch
+      canvases.slice(0, 12).forEach(c => {
+        const off = Number(c.dataset.offset) || 0;
+        const t = (0.35 + off) % 1;
+        const p = 0.5 - 0.5 * Math.cos(t * Math.PI * 2);
+        drawOne(c, t, p);
+        planPickerVisible.add(c);
+      });
+
+      if (typeof IntersectionObserver === 'function') {
+        planPickerObserver = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting) planPickerVisible.add(en.target);
+            else planPickerVisible.delete(en.target);
+          });
+        }, { root: rootEl, rootMargin: '100px 0px' });
+        canvases.forEach(c => planPickerObserver.observe(c));
+      } else {
+        canvases.forEach(c => planPickerVisible.add(c));
+      }
+
+      let lastFrame = 0;
+      const tick = (now) => {
+        const backdrop = document.getElementById('plan-picker-backdrop');
+        if (!backdrop || !backdrop.classList.contains('open')) { stopPlanPickerAnimations(); return; }
+        if (now - lastFrame >= 42) {
+          lastFrame = now;
+          const baseT = (now * 0.00055) % 1;
+          planPickerVisible.forEach(c => {
+            const off = Number(c.dataset.offset) || 0;
+            const t = (baseT + off) % 1;
+            const p = 0.5 - 0.5 * Math.cos(t * Math.PI * 2);
+            drawOne(c, t, p);
+          });
+        }
+        planPickerRafId = requestAnimationFrame(tick);
+      };
+      planPickerRafId = requestAnimationFrame(tick);
+    }
+
+    function stopPlanMiniAnimations() {
+      if (planMiniRafId) { cancelAnimationFrame(planMiniRafId); planMiniRafId = null; }
+    }
+
+    function startPlanMiniAnimations() {
+      stopPlanMiniAnimations();
+      const box = document.getElementById('plan-content');
+      if (!box) return;
+      const canvases = Array.from(box.querySelectorAll('.plan-mini-canvas'));
+      if (!canvases.length) return;
+      let lastFrame = 0;
+      const tick = (now) => {
+        if (state.ui.activeView !== 'plan') { stopPlanMiniAnimations(); return; }
+        if (now - lastFrame >= 48) {
+          lastFrame = now;
+          const baseT = (now * 0.00055) % 1;
+          canvases.forEach((c, idx) => {
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+            const t = (baseT + idx * 0.13) % 1;
+            const p = 0.5 - 0.5 * Math.cos(t * Math.PI * 2);
+            drawExerciseAnimation(ctx, 60, 40, 2, c.dataset.anim || 'squat', p, t, c.dataset.eq || '');
+          });
+        }
+        planMiniRafId = requestAnimationFrame(tick);
+      };
+      planMiniRafId = requestAnimationFrame(tick);
+    }
 
     function ensureWorkoutPlan() {
       state.workoutPlan = normalizeWorkoutPlan(state.workoutPlan);
@@ -10163,11 +10331,12 @@
       }
       const searchEl = document.getElementById('plan-picker-search');
       if (searchEl) searchEl.value = planPickerState.search;
-      renderPlanPickerList();
       backdrop.classList.add('open');
+      renderPlanPickerList();
     }
 
     function closePlanPickerModal() {
+      stopPlanPickerAnimations();
       const backdrop = document.getElementById('plan-picker-backdrop');
       if (backdrop) backdrop.classList.remove('open');
       renderPlan();
@@ -10216,33 +10385,49 @@
       }
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="hint" style="text-align:center;padding:24px 8px;">По фильтру ничего не найдено.</div>`;
+        stopPlanPickerAnimations();
+        listEl.innerHTML = `<div class="hint" style="grid-column:1/-1;text-align:center;padding:24px 8px;">По фильтру ничего не найдено.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.slice(0, 120).map(ex => {
+      listEl.innerHTML = '<div class="plan-picker-grid">' + filtered.map((ex, idx) => {
         const added = inDayIds.has(ex.id);
         const eqMeta = getEquipmentMeta(ex.eq);
         const c = calcExercise(ex);
+        const off = ((idx * 0.17) % 1).toFixed(2);
         return `
-          <div class="plan-picker-row${added ? ' in-plan' : ''}">
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:800;font-size:13px;line-height:1.25;">${esc(getExName(ex))}</div>
-              <div class="hint" style="font-size:11px;margin-top:2px;">${eqMeta.icon} ${esc(getGroupLabel(ex.group))} · +${c.points} ${esc(t('pts_short'))} · ${c.kcal} ${esc(t('kcal_short'))}</div>
+          <div class="plan-pick-tile${added ? ' in-plan' : ''}" data-ex="${esc(ex.id)}" role="button" tabindex="0">
+            <div class="plan-pick-stage">
+              <canvas class="plan-pick-canvas" data-anim="${esc(ex.anim || 'squat')}" data-eq="${esc(ex.eq || '')}" data-offset="${off}"></canvas>
+              <span class="diff-badge ${c.diffClass}" style="position:absolute;top:6px;left:6px;font-size:10px;padding:2px 6px;"><span class="diff-dot"></span>${esc(getDiffText(c.diffLabel))}</span>
+              <span class="plan-pick-check">${added ? '✓' : '+'}</span>
             </div>
-            <button type="button" class="pill plan-pick-toggle" data-ex="${esc(ex.id)}" style="flex-shrink:0;padding:6px 11px;font-size:12px;font-weight:800;${added ? 'background:var(--accent);color:var(--accent-text);border-color:var(--accent);' : ''}">${added ? '✓ Добавлено' : '+ Добавить'}</button>
+            <div class="plan-pick-body">
+              <div style="font-weight:800;font-size:12.5px;line-height:1.25;">${esc(getExName(ex))}</div>
+              <div class="hint" style="font-size:10.5px;">${eqMeta.icon} ${esc(getGroupLabel(ex.group))}</div>
+              <div style="font-size:11px;font-weight:800;color:var(--accent);">+${c.points} ${esc(t('pts_short'))} · ${c.kcal} ${esc(t('kcal_short'))}</div>
+              <button type="button" class="plan-pick-btn">${added ? '✓ Добавлено' : '+ Добавить'}</button>
+            </div>
           </div>
         `;
-      }).join('');
+      }).join('') + '</div>';
 
-      listEl.querySelectorAll('.plan-pick-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const ex = EXERCISES.find(x => x.id === btn.dataset.ex);
+      listEl.querySelectorAll('.plan-pick-tile').forEach(tile => {
+        tile.addEventListener('click', () => {
+          const ex = EXERCISES.find(x => x.id === tile.dataset.ex);
           if (!ex) return;
-          toggleExerciseInPlanDay(planPickerState.dayKey, ex);
-          renderPlanPickerList();
+          const added = toggleExerciseInPlanDay(planPickerState.dayKey, ex);
+          tile.classList.toggle('in-plan', added);
+          const chk = tile.querySelector('.plan-pick-check');
+          if (chk) chk.textContent = added ? '✓' : '+';
+          const btn = tile.querySelector('.plan-pick-btn');
+          if (btn) btn.textContent = added ? '✓ Добавлено' : '+ Добавить';
+          const curDay = ensureWorkoutPlan()[planPickerState.dayKey] || { items: [] };
+          if (countEl) countEl.textContent = `Найдено: ${filtered.length} · В плане на день: ${curDay.items.length}`;
         });
       });
+
+      startPlanPickerAnimations();
     }
 
     function initPlanPickerEvents() {
@@ -10492,15 +10677,16 @@
         ` : ''}
       `;
 
-      // Render crisp static peak-pose previews on mini canvases
-      box.querySelectorAll('.plan-mini-canvas').forEach(c => {
+      // Render & animate mini GIF previews on planned exercise cards
+      box.querySelectorAll('.plan-mini-canvas').forEach((c, idx) => {
         const ctx = c.getContext('2d');
-        if (ctx) drawExerciseAnimation(ctx, 60, 40, 2, c.dataset.anim || 'squat', 0.82, 0.35, c.dataset.eq || '');
+        if (ctx) drawExerciseAnimation(ctx, 60, 40, 2, c.dataset.anim || 'squat', 0.82, (0.35 + idx * 0.13) % 1, c.dataset.eq || '');
         c.addEventListener('click', () => {
           const ex = EXERCISES.find(x => x.id === c.dataset.ex);
           if (ex) openVideoModal(ex);
         });
       });
+      startPlanMiniAnimations();
 
       // Bind weekday strip
       box.querySelectorAll('.plan-day-pill').forEach(b => b.addEventListener('click', () => {
