@@ -6065,24 +6065,36 @@
     function renderDrawerNav() {
       const nav = document.getElementById('drawer-nav');
       if (!nav) return;
+      const incomingCount = isSupabaseConfigured() ? getIncomingFriendRequests().length : 0;
       const items = [
-        { id: 'exercises', icon: '💪', label: t('nav_exercises') },
+        // 1. Личное
+        { id: 'profile', icon: '👤', label: t('nav_profile') },
+        { divider: true },
+        // 2. Тренировки (план -> каталог)
         { id: 'plan', icon: '📅', label: t('nav_plan') },
+        { id: 'exercises', icon: '💪', label: t('nav_exercises') },
+        { divider: true },
+        // 3. Активность и здоровье
         { id: 'calories', icon: '🔥', label: t('nav_calories') }
       ];
       if (state.user.gender === 'female') {
         items.push({ id: 'cycle', icon: '🌸', label: t('nav_cycle'), rose: true });
       }
-      const incomingCount = isSupabaseConfigured() ? getIncomingFriendRequests().length : 0;
       items.push(
-        { id: 'profile', icon: '👤', label: t('nav_profile') },
+        { divider: true },
+        // 4. Сообщество
         { id: 'leaderboard', icon: '🏆', label: t('nav_leaderboard') },
         { id: 'friends', icon: '🤝', label: t('nav_friends'), badge: incomingCount },
+        { divider: true },
+        // 5. Магазин и настройки
         { id: 'shop', icon: '🛍️', label: t('nav_shop') },
         { id: 'settings', icon: '⚙️', label: t('nav_settings') }
       );
 
       nav.innerHTML = items.map(it => {
+        if (it.divider) {
+          return `<div style="margin:6px 12px;border-top:1px solid var(--border);opacity:0.7;"></div>`;
+        }
         const active = state.ui.activeView === it.id;
         const badgeHtml = it.badge > 0
           ? `<span class="pill" style="margin-left:auto;padding:2px 8px;font-size:11px;font-weight:800;background:var(--accent);color:var(--accent-text);">${it.badge}</span>`
