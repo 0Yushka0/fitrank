@@ -3223,12 +3223,12 @@
       return diffLabel;
     }
 
-    function buildLangPicker(container, onPicked) {
+    function buildLangPicker(container, onPicked, showFlags = true) {
       if (!container) return;
       const cur = getLang();
       container.innerHTML = LANG_OPTIONS.map(lo => `
         <button type="button" class="check-card lang-pick-btn${cur === lo.id ? ' checked' : ''}" data-lang="${lo.id}" style="justify-content:center;gap:5px;padding:9px 6px;font-size:12.5px;font-weight:800;">
-          <span>${lo.flag}</span><span>${lo.label}</span>
+          ${showFlags ? `<span>${lo.flag}</span>` : ''}<span>${lo.label}</span>
         </button>
       `).join('');
       container.querySelectorAll('.lang-pick-btn').forEach(btn => {
@@ -6456,7 +6456,7 @@
         document.getElementById('ob-height').addEventListener('input', e => { state.user.height = e.target.value; updObBmi(); });
         document.getElementById('ob-weight').addEventListener('input', e => { state.user.weight = e.target.value; updObBmi(); });
         buildFreqCards(document.getElementById('ob-freq-list'));
-        buildLangPicker(document.getElementById('ob-lang-row'), () => renderOnboarding());
+        buildLangPicker(document.getElementById('ob-lang-row'), () => renderOnboarding(), false);
         document.getElementById('ob-reps-auto').addEventListener('click', () => { state.user.repsMode = 'auto'; renderOnboarding(); });
         document.getElementById('ob-reps-manual').addEventListener('click', () => { state.user.repsMode = 'manual'; renderOnboarding(); });
         document.getElementById('ob-gender-female').addEventListener('click', () => { state.user.gender = 'female'; state.ui.obErrors = {}; renderOnboarding(); });
@@ -6515,7 +6515,7 @@
           </div>
         `;
         buildEquipmentCards(document.getElementById('ob-eq-list'), false);
-        buildLangPicker(document.getElementById('ob-lang-row'), () => renderOnboarding());
+        buildLangPicker(document.getElementById('ob-lang-row'), () => renderOnboarding(), false);
         document.getElementById('ob-back-2').addEventListener('click', () => {
           state.onboardingStep = 1; saveState(); renderOnboarding(); window.scrollTo(0, 0);
         });
@@ -6543,7 +6543,7 @@
         `;
         buildInjuryCards(document.getElementById('ob-inj-list'), false);
         buildConditionCards(document.getElementById('ob-cond-list'), false);
-        buildLangPicker(document.getElementById('ob-lang-row'), () => renderOnboarding());
+        buildLangPicker(document.getElementById('ob-lang-row'), () => renderOnboarding(), false);
         document.getElementById('ob-back-3').addEventListener('click', () => {
           state.onboardingStep = 2; saveState(); renderOnboarding(); window.scrollTo(0, 0);
         });
