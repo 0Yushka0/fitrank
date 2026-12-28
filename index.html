@@ -3410,6 +3410,10 @@
         if (mSaveBike) return lang === 'uk' ? `Збережено ${mSaveBike[1]} ккал (велосипед)${mSaveBike[2]}` : `Saved ${mSaveBike[1]} kcal (cycling)${mSaveBike[2]}`;
         const mEntriesDay = str.match(/^Записи за день \((\d+)\)$/);
         if (mEntriesDay) return lang === 'uk' ? `Записи за день (${mEntriesDay[1]})` : `Entries for day (${mEntriesDay[1]})`;
+        const mShowEx = str.match(/^Показать упражнения и записи \((\d+)\)$/);
+        if (mShowEx) return lang === 'uk' ? `Показати вправи та записи (${mShowEx[1]})` : `Show exercises & entries (${mShowEx[1]})`;
+        const mHideEx = str.match(/^Скрыть записи за день \((\d+)\)$/);
+        if (mHideEx) return lang === 'uk' ? `Сховати записи за день (${mHideEx[1]})` : `Hide day entries (${mHideEx[1]})`;
         const mWk = str.match(/^Тренировок в неделю: (\d+) дн\. · Упражнений: (\d+)$/);
         if (mWk) return lang === 'uk' ? `Тренувань на тиждень: ${mWk[1]} дн. · Вправ: ${mWk[2]}` : `Workouts/week: ${mWk[1]} d · Exercises: ${mWk[2]}`;
         const mDayToday = str.match(/^(Понедельник|Вторник|Среда|Четверг|Пятница|Суббота|Воскресенье) · сегодня$/);
@@ -4501,7 +4505,8 @@
           friendQuery: '',
           friendResult: null,
           stepsDraft: null,
-          bikeDraft: null
+          bikeDraft: null,
+          calDetailsOpen: false
         }
       };
     }
@@ -10997,6 +11002,7 @@
       }
 
       const entriesCount = dSum.exercises.length + (dSum.steps > 0 ? 1 : 0) + (dSum.bikeKcal > 0 ? 1 : 0);
+      const detailsOpen = Boolean(state.ui.calDetailsOpen);
 
       box.innerHTML = `
         <div class="between" style="gap:8px;flex-wrap:wrap;">
@@ -11023,6 +11029,34 @@
             <div class="card-soft" style="padding:9px;"><div class="hint" style="font-size:11px;">Шаги (${dSum.steps})</div><div style="font-weight:800;font-size:14px;margin-top:2px;">${dSum.stepKcal} ккал</div></div>
             <div class="card-soft" style="padding:9px;"><div class="hint" style="font-size:11px;">Велосипед</div><div style="font-weight:800;font-size:14px;margin-top:2px;">${dSum.bikeKcal} ккал</div></div>
             <div class="card-soft" style="padding:9px;"><div class="hint" style="font-size:11px;">Упражнения</div><div style="font-weight:800;font-size:14px;color:var(--accent);margin-top:2px;">${dSum.exKcal} ккал</div></div>
+          </div>
+          <button type="button" id="cal-details-toggle" class="btn-secondary" aria-expanded="${detailsOpen ? 'true' : 'false'}" style="width:100%;justify-content:space-between;padding:9px 12px;font-size:12.5px;font-weight:800;">
+            <span>${detailsOpen ? 'Скрыть записи за день' : 'Показать упражнения и записи'} (${entriesCount})</span>
+            <span style="font-size:13px;">${detailsOpen ? '▴' : '▾'}</span>
+          </button>
+          <div id="cal-details-body" class="col" style="display:${detailsOpen ? 'flex' : 'none'};gap:7px;">
+            ${dSum.steps > 0 ? `
+              <div class="card-soft between">
+                <div><div style="font-weight:700;font-size:13px;">👟 Шаги</div><div class="hint" style="font-size:11.5px;">${dSum.steps} · ${dSum.stepKcal} ккал</div></div>
+                <button type="button" id="cal-del-steps" class="pill" style="width:28px;height:28px;">✕</button>
+              </div>
+            ` : ''}
+            ${dSum.bikeKcal > 0 ? `
+              <div class="card-soft between">
+                <div><div style="font-weight:700;font-size:13px;">🚴 Велосипед</div><div class="hint" style="font-size:11.5px;">${dSum.bikeKcal} ккал</div></div>
+                <button type="button" id="cal-del-bike" class="pill" style="width:28px;height:28px;">✕</button>
+              </div>
+            ` : ''}
+            ${dSum.exercises.map(e => `
+              <div class="card-soft between" style="gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:13px;line-height:1.25;">${esc(e.name)}</div>
+                  <div class="hint" style="font-size:11.5px;margin-top:2px;">${e.reps} × ${e.sets} · +${e.points} очк. · ${e.kcal} ккал</div>
+                </div>
+                <button type="button" class="pill cal-del" data-uid="${e.uid}" style="width:28px;height:28px;flex-shrink:0;">✕</button>
+              </div>
+            `).join('')}
+            ${!entriesCount ? `<div class="hint" style="font-size:12px;">За этот день пока нет записей.</div>` : ''}
           </div>
         </div>
 
@@ -11066,28 +11100,6 @@
           <div class="cal-grid">${cells}</div>
         </div>
 
-        <div class="card col">
-          <div style="font-weight:800;font-size:14.5px;">Записи за день (${entriesCount})</div>
-          ${dSum.steps > 0 ? `
-            <div class="card-soft between">
-              <div><div style="font-weight:700;font-size:13px;">👟 Шаги</div><div class="hint" style="font-size:11.5px;">${dSum.steps} · ${dSum.stepKcal} ккал</div></div>
-              <button type="button" id="cal-del-steps" class="pill" style="width:28px;height:28px;">✕</button>
-            </div>
-          ` : ''}
-          ${dSum.bikeKcal > 0 ? `
-            <div class="card-soft between">
-              <div><div style="font-weight:700;font-size:13px;">🚴 Велосипед</div><div class="hint" style="font-size:11.5px;">${dSum.bikeKcal} ккал</div></div>
-              <button type="button" id="cal-del-bike" class="pill" style="width:28px;height:28px;">✕</button>
-            </div>
-          ` : ''}
-          ${dSum.exercises.map(e => `
-            <div class="card-soft between">
-              <div><div style="font-weight:700;font-size:13px;">${esc(e.name)}</div><div class="hint" style="font-size:11.5px;">${e.reps} × ${e.sets} · +${e.points} очк. · ${e.kcal} ккал</div></div>
-              <button type="button" class="pill cal-del" data-uid="${e.uid}" style="width:28px;height:28px;">✕</button>
-            </div>
-          `).join('')}
-          ${!entriesCount ? `<div class="hint">За этот день пока нет записей.</div>` : ''}
-        </div>
       `;
 
       const commitActivityUpdate = (msg) => {
@@ -11100,6 +11112,15 @@
         renderCalories();
         if (msg) showToast(`${msg}${extra}`);
       };
+
+      const detailsToggle = document.getElementById('cal-details-toggle');
+      if (detailsToggle) {
+        detailsToggle.addEventListener('click', () => {
+          state.ui.calDetailsOpen = !state.ui.calDetailsOpen;
+          saveState();
+          renderCalories();
+        });
+      }
 
       const jumpBtn = document.getElementById('cal-jump-today');
       if (jumpBtn) {
