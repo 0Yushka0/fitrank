@@ -2368,6 +2368,7 @@
         const l = state.dailyLogs[ds];
         if (!l || typeof l !== 'object') return;
         const steps = Math.max(0, Math.floor(Number(l.steps) || 0));
+        const bikeKcal = Math.max(0, Math.round(Number(l.bikeKcal) || 0));
         const exercises = Array.isArray(l.exercises) ? l.exercises.filter(e => e && typeof e === 'object').map(e => ({
           uid: String(e.uid || ''),
           exId: String(e.exId || ''),
@@ -2381,8 +2382,9 @@
         const loginBonusAwarded = Boolean(l.loginBonusAwarded);
         const loginBonusAmount = Math.max(0, Math.floor(Number(l.loginBonusAmount) || 0));
         // NOTE: Intentionally omit private `isPeriod` so cycle data never leaves the device / Telegram CloudStorage
-        if (steps > 0 || exercises.length > 0 || isFrozen || loginBonusAwarded) {
+        if (steps > 0 || bikeKcal > 0 || exercises.length > 0 || isFrozen || loginBonusAwarded) {
           const entry = { steps, exercises };
+          if (bikeKcal > 0) entry.bikeKcal = bikeKcal;
           if (isFrozen) entry.isFrozen = true;
           if (loginBonusAwarded) { entry.loginBonusAwarded = true; entry.loginBonusAmount = loginBonusAmount; }
           out[ds] = entry;
@@ -2408,13 +2410,15 @@
         const c = cloudLogs[ds];
         if (!c || typeof c !== 'object') return;
         if (!state.dailyLogs[ds] || typeof state.dailyLogs[ds] !== 'object') {
-          state.dailyLogs[ds] = { steps: 0, isPeriod: false, exercises: [] };
+          state.dailyLogs[ds] = { steps: 0, bikeKcal: 0, isPeriod: false, exercises: [] };
           changed = true;
         }
         const loc = state.dailyLogs[ds];
         if (!Array.isArray(loc.exercises)) loc.exercises = [];
         const cSteps = Math.max(0, Math.floor(Number(c.steps) || 0));
         if (cSteps > (Number(loc.steps) || 0)) { loc.steps = cSteps; changed = true; }
+        const cBike = Math.max(0, Math.round(Number(c.bikeKcal) || 0));
+        if (cBike > (Number(loc.bikeKcal) || 0)) { loc.bikeKcal = cBike; changed = true; }
         if (c.isFrozen && !loc.isFrozen) { loc.isFrozen = true; changed = true; }
         if (c.loginBonusAwarded && !loc.loginBonusAwarded) {
           loc.loginBonusAwarded = true;
@@ -3331,6 +3335,19 @@
         '📅 В план': ['📅 У план', '📅 Add to plan'],
         'По фильтру ничего не найдено.': ['За фільтром нічого не знайдено.', 'No exercises match this filter.'],
         'Список упражнений очищен': ['Список вправ очищено', 'Day workout cleared'],
+        'Велосипед': ['Велосипед', 'Cycling'],
+        '🚴 Велосипед': ['🚴 Велосипед', '🚴 Cycling'],
+        '🚴 Велосипед (ккал)': ['🚴 Велосипед (ккал)', '🚴 Cycling (kcal)'],
+        '👟 Шаги': ['👟 Кроки', '👟 Steps'],
+        'Например, 250': ['Наприклад, 250', 'e.g. 250'],
+        'Шаги и велосипед засчитываются как активность дня и дают ежедневные очки!': ['Кроки та велосипед зараховуються як активність дня і дають щоденні бали!', 'Steps and cycling count as daily activity and award daily streak points!'],
+        'Нажмите на любой день, чтобы записать или изменить шаги и велосипед.': ['Натисніть на будь-який день, щоб записати або змінити кроки та велосипед.', 'Tap any day to log or edit steps and cycling calories.'],
+        'Сегодня': ['Сьогодні', 'Today'],
+        '· вчера': ['· вчора', '· yesterday'],
+        '· прошлый день': ['· минулий день', '· past day'],
+        '· будущий день': ['· майбутній день', '· future day'],
+        'За этот день пока нет записей.': ['За цей день поки немає записів.', 'No entries logged for this day yet.'],
+        'отметьте упражнение, шаги или велосипед и получите бонус': ['позначте вправу, кроки або велосипед і отримайте бонус', 'log an exercise, steps, or cycling to earn a bonus'],
         'Перекрёстные «молотки» к плечу': ['Перехресні «молотки» до плеча', 'Cross-body hammer curls'],
         'Прогулка фермера с гантелями (за 10 сек)': ['Прогулянка фермера з гантелями (за 10 сек)', 'Dumbbell farmer walk (per 10s)'],
         'Жим гантелей вертикальным хватом': ['Жим гантелей вертикальним хватом', 'Neutral-grip overhead press'],
@@ -3383,6 +3400,16 @@
     };
     function trPattern(str, lang) {
       if (typeof str === 'string' && lang !== 'ru') {
+        const mDayBonus = str.match(/^🔥 \+(\d+) очк\. за день$/);
+        if (mDayBonus) return lang === 'uk' ? `🔥 +${mDayBonus[1]} бал. за день` : `🔥 +${mDayBonus[1]} daily pts`;
+        const mStepsLine = str.match(/^(\d+) · (\d+) ккал$/);
+        if (mStepsLine) return lang === 'uk' ? `${mStepsLine[1]} · ${mStepsLine[2]} ккал` : `${mStepsLine[1]} · ${mStepsLine[2]} kcal`;
+        const mSaveSteps = str.match(/^Сохранено (\d+) шагов(.*)$/);
+        if (mSaveSteps) return lang === 'uk' ? `Збережено ${mSaveSteps[1]} кроків${mSaveSteps[2]}` : `Saved ${mSaveSteps[1]} steps${mSaveSteps[2]}`;
+        const mSaveBike = str.match(/^Сохранено (\d+) ккал \(велосипед\)(.*)$/);
+        if (mSaveBike) return lang === 'uk' ? `Збережено ${mSaveBike[1]} ккал (велосипед)${mSaveBike[2]}` : `Saved ${mSaveBike[1]} kcal (cycling)${mSaveBike[2]}`;
+        const mEntriesDay = str.match(/^Записи за день \((\d+)\)$/);
+        if (mEntriesDay) return lang === 'uk' ? `Записи за день (${mEntriesDay[1]})` : `Entries for day (${mEntriesDay[1]})`;
         const mWk = str.match(/^Тренировок в неделю: (\d+) дн\. · Упражнений: (\d+)$/);
         if (mWk) return lang === 'uk' ? `Тренувань на тиждень: ${mWk[1]} дн. · Вправ: ${mWk[2]}` : `Workouts/week: ${mWk[1]} d · Exercises: ${mWk[2]}`;
         const mDayToday = str.match(/^(Понедельник|Вторник|Среда|Четверг|Пятница|Суббота|Воскресенье) · сегодня$/);
@@ -4473,7 +4500,8 @@
           friendsTab: 'list',
           friendQuery: '',
           friendResult: null,
-          stepsDraft: null
+          stepsDraft: null,
+          bikeDraft: null
         }
       };
     }
@@ -4924,6 +4952,7 @@
       if (!state.dailyLogs[dateStr]) {
         state.dailyLogs[dateStr] = {
           steps: 0,
+          bikeKcal: 0,
           isPeriod: false,
           loginBonusAwarded: false,
           loginBonusAmount: 0,
@@ -5170,17 +5199,68 @@
       return { ...meta, repsNum, setsNum, points, kcal };
     }
 
+    function hasDayActivity(log) {
+      if (!log || typeof log !== 'object') return false;
+      const hasEx = Array.isArray(log.exercises) && log.exercises.length > 0;
+      const hasSteps = Math.max(0, Number(log.steps) || 0) > 0;
+      const hasBike = Math.max(0, Number(log.bikeKcal) || 0) > 0;
+      return hasEx || hasSteps || hasBike;
+    }
+
+    function getPriorStreakBeforeDate(dateStr) {
+      const isFemale = state.user.gender === 'female';
+      let prior = 0;
+      for (let i = 1; i <= 365; i++) {
+        const ds = addDays(dateStr, -i);
+        const log = state.dailyLogs[ds];
+        if (!log) break;
+        if (hasDayActivity(log)) {
+          prior++;
+        } else if ((isFemale && log.isPeriod) || log.isFrozen) {
+          continue;
+        } else {
+          break;
+        }
+      }
+      return prior;
+    }
+
+    function syncDailyBonusForDate(dateStr) {
+      const log = state.dailyLogs[dateStr];
+      if (!log) return '';
+      const today = getTodayStr();
+      if (!hasDayActivity(log)) {
+        if (log.loginBonusAwarded) {
+          log.loginBonusAwarded = false;
+          log.loginBonusAmount = 0;
+        }
+        return '';
+      }
+      if (dateStr > today) return '';
+      if (log.loginBonusAwarded) return '';
+      if (state.user.gender === 'female' && log.isPeriod) {
+        return ' (день цикла: вход +0)';
+      }
+      const prior = getPriorStreakBeforeDate(dateStr);
+      const b = getStreakBonusForDay(prior + 1);
+      log.loginBonusAwarded = true;
+      log.loginBonusAmount = b;
+      return ` · Бонус дня +${b}!`;
+    }
+
     function getDaySummary(dateStr) {
       const log = state.dailyLogs[dateStr] || {};
       const steps = Math.max(0, Number(log.steps) || 0);
+      const bikeKcal = Math.max(0, Math.round(Number(log.bikeKcal) || 0));
       const exercises = Array.isArray(log.exercises) ? log.exercises : [];
       const stepKcal = getStepKcal(steps);
       const exKcal = exercises.reduce((s, e) => s + (Number(e.kcal) || 0), 0);
       return {
         steps,
         stepKcal,
+        bikeKcal,
         exKcal,
-        totalKcal: stepKcal + exKcal,
+        totalKcal: stepKcal + bikeKcal + exKcal,
         exercises,
         isPeriod: Boolean(log.isPeriod)
       };
@@ -5196,29 +5276,17 @@
       const isFemale = state.user.gender === 'female';
       let prior = 0;
 
-      for (let i = 1; i <= 365; i++) {
-        const ds = addDays(today, -i);
-        const log = state.dailyLogs[ds];
-        if (!log) break;
-        const hasEx = Array.isArray(log.exercises) && log.exercises.length > 0;
-        if (hasEx) {
-          prior++;
-        } else if ((isFemale && log.isPeriod) || log.isFrozen) {
-          continue;
-        } else {
-          break;
-        }
-      }
+      prior = getPriorStreakBeforeDate(today);
 
       const todayLog = state.dailyLogs[today] || {};
-      const todayHasEx = Array.isArray(todayLog.exercises) && todayLog.exercises.length > 0;
+      const todayHasActivity = hasDayActivity(todayLog);
       const todayIsPeriod = isFemale && Boolean(todayLog.isPeriod);
       const isVacationToday = Boolean(state.shop && state.shop.vacationUntil && today <= state.shop.vacationUntil);
 
       if (todayIsPeriod || isVacationToday) {
         return { status: 'paused', streak: prior, prior, bonus: 0 };
       }
-      if (todayHasEx) {
+      if (todayHasActivity) {
         const bonus = Number(todayLog.loginBonusAmount) || getStreakBonusForDay(prior + 1);
         return { status: 'earned', streak: prior + 1, prior, bonus };
       }
@@ -5289,9 +5357,9 @@
       for (let i = 1; i <= 14; i++) {
         const ds = addDays(today, -i);
         const log = state.dailyLogs[ds];
-        const hasEx = log && Array.isArray(log.exercises) && log.exercises.length > 0;
+        const hasAct = hasDayActivity(log);
         const isProtected = log && ((isFemale && log.isPeriod) || log.isFrozen);
-        if (hasEx || isProtected) continue;
+        if (hasAct || isProtected) continue;
         brokeAt = i;
         break;
       }
@@ -5304,8 +5372,7 @@
           const prevDs = addDays(today, -j);
           const pLog = state.dailyLogs[prevDs];
           if (!pLog) break;
-          const pHasEx = Array.isArray(pLog.exercises) && pLog.exercises.length > 0;
-          if (pHasEx) beforeStreak++;
+          if (hasDayActivity(pLog)) beforeStreak++;
           else if ((isFemale && pLog.isPeriod) || pLog.isFrozen) continue;
           else break;
         }
@@ -5402,9 +5469,9 @@
       for (let i = 1; i <= 14; i++) {
         const ds = addDays(today, -i);
         const log = state.dailyLogs[ds];
-        const hasEx = log && Array.isArray(log.exercises) && log.exercises.length > 0;
+        const hasAct = hasDayActivity(log);
         const isProtected = log && ((isFemale && log.isPeriod) || log.isFrozen);
-        if (!hasEx && !isProtected) {
+        if (!hasAct && !isProtected) {
           list.push(ds);
           if (list.length >= limit) break;
         }
@@ -7203,7 +7270,7 @@
         </div>`;
       }
       return `<div class="card-soft" style="background:var(--sand-bg);border-color:var(--sand-border);color:var(--sand-text);font-size:13px;">
-        <strong>✨ Начните сегодня:</strong> отметьте 1 упражнение и получите бонус <strong>+${st.bonus} очк.</strong>!
+        <strong>✨ Начните сегодня:</strong> отметьте упражнение, шаги или велосипед и получите бонус <strong>+${st.bonus} очк.</strong>!
       </div>`;
     }
 
@@ -10889,12 +10956,25 @@
     function renderCalories() {
       const box = document.getElementById('calories-content');
       if (!box) return;
-      const sel = state.ui.calSelected || getTodayStr();
+      const today = getTodayStr();
+      const yesterday = addDays(today, -1);
+      const sel = state.ui.calSelected || today;
       const dSum = getDaySummary(sel);
       const stepsVal = state.ui.stepsDraft !== null ? state.ui.stepsDraft : (dSum.steps > 0 ? String(dSum.steps) : '');
+      const bikeVal = state.ui.bikeDraft !== null ? state.ui.bikeDraft : (dSum.bikeKcal > 0 ? String(dSum.bikeKcal) : '');
       const goal = 600;
       const pct = Math.min(100, Math.round((dSum.totalKcal / goal) * 100));
       const isFemale = state.user.gender === 'female';
+      const isToday = sel === today;
+      const isYesterday = sel === yesterday;
+      const isFuture = sel > today;
+      const dayTag = isToday ? '· сегодня' : (isYesterday ? '· вчера' : (isFuture ? '· будущий день' : '· прошлый день'));
+      const selShort = formatRuShort(sel);
+      const selLog = state.dailyLogs[sel] || {};
+      const selHasBonus = Boolean(selLog.loginBonusAwarded && Number(selLog.loginBonusAmount) > 0);
+      const bonusChipHtml = selHasBonus
+        ? `<span class="pill" style="padding:3px 9px;font-size:11px;font-weight:800;background:var(--accent-soft);color:var(--accent);">🔥 +${Number(selLog.loginBonusAmount)} очк. за день</span>`
+        : '';
 
       const y = state.ui.calYear, m = state.ui.calMonth;
       const firstDay = new Date(y, m, 1);
@@ -10912,13 +10992,22 @@
         else if (s.totalKcal >= 200) bg = 'var(--heat-2)';
         else if (s.totalKcal > 0) bg = 'var(--heat-1)';
         const tc = s.totalKcal >= 400 ? '#FFFFFF' : 'var(--text)';
-        cells += `<button type="button" class="cal-cell cal-day-btn ${ds===sel?'selected':''}" data-date="${ds}" style="background:${bg};color:${tc};"><span>${day}</span>${(isFemale && s.isPeriod) ? `<span class="cal-dot" style="background:var(--rose);"></span>` : (state.dailyLogs[ds] && state.dailyLogs[ds].isFrozen ? `<span class="cal-dot" style="background:var(--accent);"></span>` : '')}</button>`;
+        const dim = ds > today ? 'opacity:0.55;' : '';
+        cells += `<button type="button" class="cal-cell cal-day-btn ${ds===sel?'selected':''}" data-date="${ds}" style="background:${bg};color:${tc};${dim}"><span>${day}</span>${(isFemale && s.isPeriod) ? `<span class="cal-dot" style="background:var(--rose);"></span>` : (state.dailyLogs[ds] && state.dailyLogs[ds].isFrozen ? `<span class="cal-dot" style="background:var(--accent);"></span>` : '')}</button>`;
       }
 
+      const entriesCount = dSum.exercises.length + (dSum.steps > 0 ? 1 : 0) + (dSum.bikeKcal > 0 ? 1 : 0);
+
       box.innerHTML = `
-        <div>
-          <div class="hint" style="font-weight:700;">Выбранный день</div>
-          <div style="font-size:20px;font-weight:800;">${formatRuShort(sel)} ${sel===getTodayStr()?'· сегодня':''}</div>
+        <div class="between" style="gap:8px;flex-wrap:wrap;">
+          <div>
+            <div class="hint" style="font-weight:700;">Выбранный день</div>
+            <div style="font-size:20px;font-weight:800;">${selShort} <span style="font-size:14px;font-weight:700;color:var(--text-muted);">${dayTag}</span></div>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;">
+            ${bonusChipHtml}
+            ${!isToday ? `<button type="button" id="cal-jump-today" class="pill" style="padding:5px 10px;font-size:11.5px;font-weight:800;">Сегодня</button>` : ''}
+          </div>
         </div>
 
         <div class="card col">
@@ -10930,14 +11019,18 @@
             <span class="pill" style="background:var(--accent-soft);color:var(--accent);">${pct}%</span>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
-          <div class="grid-2">
-            <div class="card-soft"><div class="hint">Шаги (${dSum.steps})</div><div style="font-weight:800;font-size:16px;">${dSum.stepKcal} ккал</div></div>
-            <div class="card-soft"><div class="hint">Упражнения</div><div style="font-weight:800;font-size:16px;color:var(--accent);">${dSum.exKcal} ккал</div></div>
+          <div class="grid-3" style="gap:6px;">
+            <div class="card-soft" style="padding:9px;"><div class="hint" style="font-size:11px;">Шаги (${dSum.steps})</div><div style="font-weight:800;font-size:14px;margin-top:2px;">${dSum.stepKcal} ккал</div></div>
+            <div class="card-soft" style="padding:9px;"><div class="hint" style="font-size:11px;">Велосипед</div><div style="font-weight:800;font-size:14px;margin-top:2px;">${dSum.bikeKcal} ккал</div></div>
+            <div class="card-soft" style="padding:9px;"><div class="hint" style="font-size:11px;">Упражнения</div><div style="font-weight:800;font-size:14px;color:var(--accent);margin-top:2px;">${dSum.exKcal} ккал</div></div>
           </div>
         </div>
 
         <div class="card col">
-          <div style="font-size:14.5px;font-weight:800;">👟 Шаги за день</div>
+          <div class="between" style="gap:6px;">
+            <div style="font-size:14.5px;font-weight:800;">👟 Шаги за день</div>
+            ${!isToday ? `<span class="pill" style="padding:2px 8px;font-size:11px;font-weight:700;">${selShort}</span>` : ''}
+          </div>
           <div class="row" style="gap:8px;">
             <input type="text" id="cal-steps-inp" inputmode="numeric" class="text-input" value="${esc(stepsVal)}" placeholder="Например, 8000" />
             <button type="button" id="cal-steps-save" class="btn-primary" style="flex-shrink:0;">Сохранить</button>
@@ -10948,47 +11041,142 @@
         </div>
 
         <div class="card col">
+          <div class="between" style="gap:6px;">
+            <div style="font-size:14.5px;font-weight:800;">🚴 Велосипед (ккал)</div>
+            ${!isToday ? `<span class="pill" style="padding:2px 8px;font-size:11px;font-weight:700;">${selShort}</span>` : ''}
+          </div>
+          <div class="row" style="gap:8px;">
+            <input type="text" id="cal-bike-inp" inputmode="numeric" class="text-input" value="${esc(bikeVal)}" placeholder="Например, 250" />
+            <button type="button" id="cal-bike-save" class="btn-primary" style="flex-shrink:0;">Сохранить</button>
+          </div>
+          <div class="row" style="gap:6px;">
+            ${[50,100,200].map(n => `<button type="button" class="pill cal-bike-quick" data-add="${n}" style="flex:1;padding:7px;">+${n}</button>`).join('')}
+          </div>
+          <div class="hint" style="font-size:11.5px;">Шаги и велосипед засчитываются как активность дня и дают ежедневные очки!</div>
+        </div>
+
+        <div class="card col">
           <div class="between">
             <button type="button" id="cal-prev" class="pill" style="width:34px;height:34px;">‹</button>
             <span style="font-weight:800;">${getMonths()[m]} ${y}</span>
             <button type="button" id="cal-next" class="pill" style="width:34px;height:34px;">›</button>
           </div>
+          <div class="hint" style="font-size:11.5px;text-align:center;">Нажмите на любой день, чтобы записать или изменить шаги и велосипед.</div>
           <div class="cal-grid" style="text-align:center;font-size:11px;font-weight:700;color:var(--text-muted);">${getWeekdays().map(w => `<div>${w}</div>`).join('')}</div>
           <div class="cal-grid">${cells}</div>
         </div>
 
         <div class="card col">
-          <div style="font-weight:800;font-size:14.5px;">Записи за день (${dSum.exercises.length})</div>
-          ${dSum.exercises.length ? dSum.exercises.map(e => `
+          <div style="font-weight:800;font-size:14.5px;">Записи за день (${entriesCount})</div>
+          ${dSum.steps > 0 ? `
+            <div class="card-soft between">
+              <div><div style="font-weight:700;font-size:13px;">👟 Шаги</div><div class="hint" style="font-size:11.5px;">${dSum.steps} · ${dSum.stepKcal} ккал</div></div>
+              <button type="button" id="cal-del-steps" class="pill" style="width:28px;height:28px;">✕</button>
+            </div>
+          ` : ''}
+          ${dSum.bikeKcal > 0 ? `
+            <div class="card-soft between">
+              <div><div style="font-weight:700;font-size:13px;">🚴 Велосипед</div><div class="hint" style="font-size:11.5px;">${dSum.bikeKcal} ккал</div></div>
+              <button type="button" id="cal-del-bike" class="pill" style="width:28px;height:28px;">✕</button>
+            </div>
+          ` : ''}
+          ${dSum.exercises.map(e => `
             <div class="card-soft between">
               <div><div style="font-weight:700;font-size:13px;">${esc(e.name)}</div><div class="hint" style="font-size:11.5px;">${e.reps} × ${e.sets} · +${e.points} очк. · ${e.kcal} ккал</div></div>
               <button type="button" class="pill cal-del" data-uid="${e.uid}" style="width:28px;height:28px;">✕</button>
             </div>
-          `).join('') : `<div class="hint">За этот день пока нет выполненных упражнений.</div>`}
+          `).join('')}
+          ${!entriesCount ? `<div class="hint">За этот день пока нет записей.</div>` : ''}
         </div>
       `;
+
+      const commitActivityUpdate = (msg) => {
+        const extra = syncDailyBonusForDate(sel);
+        saveState();
+        updateHeader();
+        syncPlayerToSupabase(true);
+        const bannerEl = document.getElementById('ex-streak-banner');
+        if (bannerEl) bannerEl.innerHTML = getStreakBannerHtml();
+        renderCalories();
+        if (msg) showToast(`${msg}${extra}`);
+      };
+
+      const jumpBtn = document.getElementById('cal-jump-today');
+      if (jumpBtn) {
+        jumpBtn.addEventListener('click', () => {
+          const now = new Date();
+          state.ui.calSelected = today;
+          state.ui.calYear = now.getFullYear();
+          state.ui.calMonth = now.getMonth();
+          state.ui.stepsDraft = null;
+          state.ui.bikeDraft = null;
+          renderCalories();
+        });
+      }
 
       document.getElementById('cal-steps-inp').addEventListener('input', e => { state.ui.stepsDraft = e.target.value; });
       document.getElementById('cal-steps-save').addEventListener('click', () => {
         const log = ensureDayLog(sel);
         log.steps = Math.max(0, Math.floor(parseNum(document.getElementById('cal-steps-inp').value) || 0));
-        state.ui.stepsDraft = null; saveState(); renderCalories(); showToast(`Сохранено ${log.steps} шагов`);
+        state.ui.stepsDraft = null;
+        commitActivityUpdate(`Сохранено ${log.steps} шагов`);
       });
       box.querySelectorAll('.cal-quick').forEach(b => b.addEventListener('click', () => {
-        const log = ensureDayLog(sel); log.steps = (Number(log.steps) || 0) + Number(b.dataset.add);
-        state.ui.stepsDraft = null; saveState(); renderCalories();
+        const log = ensureDayLog(sel);
+        log.steps = (Number(log.steps) || 0) + Number(b.dataset.add);
+        state.ui.stepsDraft = null;
+        commitActivityUpdate(`Сохранено ${log.steps} шагов`);
       }));
+
+      document.getElementById('cal-bike-inp').addEventListener('input', e => { state.ui.bikeDraft = e.target.value; });
+      document.getElementById('cal-bike-save').addEventListener('click', () => {
+        const log = ensureDayLog(sel);
+        log.bikeKcal = Math.max(0, Math.round(parseNum(document.getElementById('cal-bike-inp').value) || 0));
+        state.ui.bikeDraft = null;
+        commitActivityUpdate(`Сохранено ${log.bikeKcal} ккал (велосипед)`);
+      });
+      box.querySelectorAll('.cal-bike-quick').forEach(b => b.addEventListener('click', () => {
+        const log = ensureDayLog(sel);
+        log.bikeKcal = (Number(log.bikeKcal) || 0) + Number(b.dataset.add);
+        state.ui.bikeDraft = null;
+        commitActivityUpdate(`Сохранено ${log.bikeKcal} ккал (велосипед)`);
+      }));
+
       box.querySelectorAll('.cal-day-btn').forEach(b => b.addEventListener('click', () => {
-        state.ui.calSelected = b.dataset.date; state.ui.stepsDraft = null; renderCalories();
+        state.ui.calSelected = b.dataset.date;
+        state.ui.stepsDraft = null;
+        state.ui.bikeDraft = null;
+        renderCalories();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
       document.getElementById('cal-prev').addEventListener('click', () => { shiftMonth('cal', -1); renderCalories(); });
       document.getElementById('cal-next').addEventListener('click', () => { shiftMonth('cal', 1); renderCalories(); });
+
+      const delSteps = document.getElementById('cal-del-steps');
+      if (delSteps) {
+        delSteps.addEventListener('click', () => {
+          const log = state.dailyLogs[sel];
+          if (!log) return;
+          log.steps = 0;
+          state.ui.stepsDraft = null;
+          commitActivityUpdate('');
+        });
+      }
+      const delBike = document.getElementById('cal-del-bike');
+      if (delBike) {
+        delBike.addEventListener('click', () => {
+          const log = state.dailyLogs[sel];
+          if (!log) return;
+          log.bikeKcal = 0;
+          state.ui.bikeDraft = null;
+          commitActivityUpdate('');
+        });
+      }
       box.querySelectorAll('.cal-del').forEach(b => b.addEventListener('click', () => {
         const log = state.dailyLogs[sel];
         if (!log) return;
         log.exercises = log.exercises.filter(e => e.uid !== b.dataset.uid);
-        if (!log.exercises.length) { log.loginBonusAwarded = false; log.loginBonusAmount = 0; }
-        saveState(); updateHeader(); renderCalories();
+        commitActivityUpdate('');
       }));
     }
 
