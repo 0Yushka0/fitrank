@@ -3362,6 +3362,7 @@
         '📅 В план': ['📅 У план', '📅 Add to plan'],
         'По фильтру ничего не найдено.': ['За фільтром нічого не знайдено.', 'No exercises match this filter.'],
         'Список упражнений очищен': ['Список вправ очищено', 'Day workout cleared'],
+        '+1 подх.': ['+1 підх.', '+1 set'],
         'Велосипед': ['Велосипед', 'Cycling'],
         '🚴 Велосипед': ['🚴 Велосипед', '🚴 Cycling'],
         '🚴 Велосипед (ккал)': ['🚴 Велосипед (ккал)', '🚴 Cycling (kcal)'],
@@ -11409,7 +11410,10 @@
                   <button type="button" class="plan-step-btn plan-sets-inc" data-uid="${esc(it.uid)}">+</button>
                 </div>
               </div>
-              <button type="button" class="pill plan-log-one" data-uid="${esc(it.uid)}" data-left="${leftSets}" data-done="${done ? '1' : '0'}" style="padding:6px 11px;font-size:12px;font-weight:800;${done ? 'background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;' : 'background:var(--accent);color:var(--accent-text);border-color:var(--accent);'}">${logBtnText}</button>
+              <div class="row" style="gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill plan-log-set" data-uid="${esc(it.uid)}" style="padding:6px 11px;font-size:12px;font-weight:800;">+1 подх.</button>
+                <button type="button" class="pill plan-log-one" data-uid="${esc(it.uid)}" data-left="${leftSets}" data-done="${done ? '1' : '0'}" style="padding:6px 11px;font-size:12px;font-weight:800;${done ? 'background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;' : 'background:var(--accent);color:var(--accent-text);border-color:var(--accent);'}">${logBtnText}</button>
+              </div>
             </div>
           </div>
         `;
@@ -11664,6 +11668,12 @@
         if (!it) return;
         it.sets = Math.min(20, it.sets + 1);
         touchWorkoutPlan(); renderPlan();
+      }));
+      box.querySelectorAll('.plan-log-set').forEach(b => b.addEventListener('click', () => {
+        const it = day.items.find(x => x.uid === b.dataset.uid);
+        if (!it) return;
+        logPlannedExerciseItem(it, false, 1);
+        renderPlan();
       }));
       box.querySelectorAll('.plan-log-one').forEach(b => b.addEventListener('click', () => {
         const it = day.items.find(x => x.uid === b.dataset.uid);
