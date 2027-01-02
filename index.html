@@ -3448,6 +3448,22 @@
         if (mShowEx) return lang === 'uk' ? `Показати вправи та записи (${mShowEx[1]})` : `Show exercises & entries (${mShowEx[1]})`;
         const mAddedKcal = str.match(/^Добавлено (\d+) ккал(.*)$/);
         if (mAddedKcal) return lang === 'uk' ? `Додано ${mAddedKcal[1]} ккал${mAddedKcal[2]}` : `Added ${mAddedKcal[1]} kcal${mAddedKcal[2]}`;
+        const mLeftSetsPair = str.match(/^Осталось: (\d+) подх\. \((\d+)\/(\d+)\)$/);
+        if (mLeftSetsPair) return lang === 'uk' ? `Залишилось: ${mLeftSetsPair[1]} підх. (${mLeftSetsPair[2]}/${mLeftSetsPair[3]})` : `Left: ${mLeftSetsPair[1]} sets (${mLeftSetsPair[2]}/${mLeftSetsPair[3]})`;
+        const mLeftSets = str.match(/^Осталось: (\d+) подх\.$/);
+        if (mLeftSets) return lang === 'uk' ? `Залишилось: ${mLeftSets[1]} підх.` : `Left: ${mLeftSets[1]} sets`;
+        const mPlanSets = str.match(/^План: (\d+) подх\.$/);
+        if (mPlanSets) return lang === 'uk' ? `План: ${mPlanSets[1]} підх.` : `Plan: ${mPlanSets[1]} sets`;
+        const mReadySets = str.match(/^✓ Готово \((\d+)\/(\d+)\)$/);
+        if (mReadySets) return lang === 'uk' ? `✓ Готово (${mReadySets[1]}/${mReadySets[2]})` : `✓ Done (${mReadySets[1]}/${mReadySets[2]})`;
+        const mPlanDonePair = str.match(/^✓ План выполнен \((\d+)\/(\d+)\)$/);
+        if (mPlanDonePair) return lang === 'uk' ? `✓ План виконано (${mPlanDonePair[1]}/${mPlanDonePair[2]})` : `✓ Plan done (${mPlanDonePair[1]}/${mPlanDonePair[2]})`;
+        const mFinishLeft = str.match(/^✓ Доделать \((\d+)\)$/);
+        if (mFinishLeft) return lang === 'uk' ? `✓ Доробити (${mFinishLeft[1]})` : `✓ Finish (${mFinishLeft[1]})`;
+        const mOstShort = str.match(/^Ост: (\d+)$/);
+        if (mOstShort) return lang === 'uk' ? `Зал: ${mOstShort[1]}` : `Left: ${mOstShort[1]}`;
+        const mSetsProg = str.match(/^(\d+) из (\d+) подх\. \((\d+)%\)$/);
+        if (mSetsProg) return lang === 'uk' ? `${mSetsProg[1]} із ${mSetsProg[2]} підх. (${mSetsProg[3]}%)` : `${mSetsProg[1]} of ${mSetsProg[2]} sets (${mSetsProg[3]}%)`;
         const mHideEx = str.match(/^Скрыть записи за день \((\d+)\)$/);
         if (mHideEx) return lang === 'uk' ? `Сховати записи за день (${mHideEx[1]})` : `Hide day entries (${mHideEx[1]})`;
         const mWk = str.match(/^Тренировок в неделю: (\d+) дн\. · Упражнений: (\d+)$/);
@@ -7672,7 +7688,15 @@
             <div class="ex-tile-name">${esc(getExName(ex))}</div>
             <div class="ex-tile-meta">
               <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${eq.icon} ${esc(getGroupLabel(ex.group))}</span>
-              ${calc.alreadySets > 0 ? `<span style="color:var(--accent);flex-shrink:0;">${calc.alreadySets}</span>` : ''}
+              ${(() => {
+                const pi = getTodayPlanSetsInfo(ex.id);
+                if (pi.inPlan) {
+                  return pi.done
+                    ? `<span style="color:#2ea043;background:rgba(46,160,67,0.16);padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;flex-shrink:0;">✓ ${pi.doneSets}/${pi.plannedSets}</span>`
+                    : `<span style="color:var(--sand-text);background:var(--sand-bg);border:1px solid var(--sand-border);padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;flex-shrink:0;">Ост: ${pi.leftSets}</span>`;
+                }
+                return calc.alreadySets > 0 ? `<span style="color:var(--accent);flex-shrink:0;">${calc.alreadySets}</span>` : '';
+              })()}
             </div>
           </div>
           <div class="ex-tile-pts">+${calc.points} ${esc(t('pts_short'))} · ${calc.kcal} ${esc(t('kcal_short'))}</div>
@@ -7725,6 +7749,13 @@
         <div>
           <h3 style="margin:0;font-size:16px;font-weight:800;line-height:1.25;">${esc(getExName(ex))}</h3>
           <div class="row" style="gap:6px;margin-top:5px;flex-wrap:wrap;">
+            ${(() => {
+              const pi = getTodayPlanSetsInfo(ex.id);
+              if (!pi.inPlan) return '';
+              return pi.done
+                ? `<span class="pill" style="padding:2px 8px;font-size:11px;font-weight:800;background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;">✓ План выполнен (${pi.doneSets}/${pi.plannedSets})</span>`
+                : `<span class="pill" style="padding:2px 8px;font-size:11px;font-weight:800;background:var(--sand-bg);border-color:var(--sand-border);color:var(--sand-text);">Осталось: ${pi.leftSets} подх. (${pi.doneSets}/${pi.plannedSets})</span>`;
+            })()}
             ${calc.kGender > 1 ? `<span class="pill" style="padding:2px 8px;font-size:11px;">Пол ×${calc.kGender.toFixed(2)}</span>` : ''}
             ${calc.kPers > 1 ? `<span class="pill" style="padding:2px 8px;font-size:11px;background:var(--sand-bg);color:var(--sand-text);">Перс. ×${calc.kPers.toFixed(2)}</span>` : ''}
           </div>
@@ -7926,6 +7957,13 @@
           <span class="pill" style="padding:3px 9px;font-size:11px;background:var(--accent-soft);color:var(--accent);">${eqMeta.icon} ${esc(getEqLabel(ex.eq, eqMeta.label))}</span>
           <button type="button" id="vm-fav-toggle" class="pill" style="padding:3px 9px;font-size:11px;cursor:pointer;${isFav ? 'color:#D9A441;border-color:rgba(217,164,65,0.55);background:rgba(217,164,65,0.16);' : ''}">${isFav ? '★ В избранном' : '☆ В избранное'}</button>
           <button type="button" id="vm-plan-toggle" class="pill" style="padding:3px 9px;font-size:11px;cursor:pointer;">📅 В план</button>
+          ${(() => {
+            const pi = getTodayPlanSetsInfo(ex.id);
+            if (!pi.inPlan) return '';
+            return pi.done
+              ? `<span class="pill" style="padding:3px 9px;font-size:11px;font-weight:800;background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;">✓ План выполнен (${pi.doneSets}/${pi.plannedSets})</span>`
+              : `<span class="pill" style="padding:3px 9px;font-size:11px;font-weight:800;background:var(--sand-bg);border-color:var(--sand-border);color:var(--sand-text);">Осталось: ${pi.leftSets} подх. (${pi.doneSets}/${pi.plannedSets})</span>`;
+          })()}
           ${calcNow.kGender > 1 ? `<span class="pill" style="padding:3px 8px;font-size:11px;">Пол ×${calcNow.kGender.toFixed(2)}</span>` : ''}
           ${calcNow.kPers > 1 ? `<span class="pill" style="padding:3px 8px;font-size:11px;background:var(--sand-bg);color:var(--sand-text);">Перс. ×${calcNow.kPers.toFixed(2)}</span>` : ''}
           <div id="vm-plan-days-wrap" class="vm-plan-days" style="display:none;"></div>
@@ -11000,10 +11038,13 @@
       touchWorkoutPlan();
     }
 
-    function logPlannedExerciseItem(item, silent = false) {
+    function logPlannedExerciseItem(item, silent = false, setsOverride = null) {
       const ex = EXERCISES.find(x => x.id === item.exId);
       if (!ex) return null;
-      const c = calcExerciseWith(ex, item.reps, item.sets);
+      const setsToLog = (setsOverride !== null && setsOverride !== undefined)
+        ? Math.max(1, Math.floor(Number(setsOverride) || 1))
+        : item.sets;
+      const c = calcExerciseWith(ex, item.reps, setsToLog);
       if (c.repsNum <= 0 || c.setsNum <= 0) return null;
       const today = getTodayStr();
       const log = ensureDayLog(today);
@@ -11038,9 +11079,34 @@
       return { points: c.points, kcal: c.kcal, extra };
     }
 
-    function isPlanExDoneToday(exId) {
+    function getSetsDoneToday(exId) {
       const todayLog = state.dailyLogs[getTodayStr()];
-      return Boolean(todayLog && Array.isArray(todayLog.exercises) && todayLog.exercises.some(e => e.exId === exId));
+      if (!todayLog || !Array.isArray(todayLog.exercises)) return 0;
+      return todayLog.exercises
+        .filter(e => e && e.exId === exId)
+        .reduce((sum, e) => sum + Math.max(0, Math.floor(Number(e.sets) || 0)), 0);
+    }
+
+    function getTodayPlanSetsInfo(exId) {
+      const plan = ensureWorkoutPlan();
+      const day = plan[getTodayWeekdayKey()];
+      if (!day || day.isRest || !Array.isArray(day.items)) {
+        return { inPlan: false, plannedSets: 0, doneSets: getSetsDoneToday(exId), leftSets: 0, done: false };
+      }
+      const plannedSets = day.items
+        .filter(it => it && it.exId === exId)
+        .reduce((sum, it) => sum + Math.max(1, Math.floor(Number(it.sets) || 1)), 0);
+      if (plannedSets <= 0) {
+        return { inPlan: false, plannedSets: 0, doneSets: getSetsDoneToday(exId), leftSets: 0, done: false };
+      }
+      const doneSets = getSetsDoneToday(exId);
+      const leftSets = Math.max(0, plannedSets - doneSets);
+      return { inPlan: true, plannedSets, doneSets, leftSets, done: doneSets >= plannedSets };
+    }
+
+    function isPlanExDoneToday(exId, plannedSets = 1) {
+      const target = Math.max(1, Math.floor(Number(plannedSets) || 1));
+      return getSetsDoneToday(exId) >= target;
     }
 
     function openPlanPickerModal(dayKey) {
@@ -11218,20 +11284,24 @@
       }
 
       // Compute selected day totals
-      let totalSets = 0, totalPts = 0, totalKcal = 0, doneTodayCount = 0;
+      let totalSets = 0, totalDoneSets = 0, totalPts = 0, totalKcal = 0, doneTodayCount = 0;
       const resolvedItems = day.items.map(it => {
         const ex = EXERCISES.find(x => x.id === it.exId);
         if (!ex) return null;
         const calc = calcExerciseWith(ex, it.reps, it.sets);
-        const done = isToday && isPlanExDoneToday(ex.id);
+        const doneSets = isToday ? getSetsDoneToday(ex.id) : 0;
+        const leftSets = isToday ? Math.max(0, it.sets - doneSets) : it.sets;
+        const done = isToday && doneSets >= it.sets;
+        const partial = isToday && doneSets > 0 && leftSets > 0;
         totalSets += calc.setsNum;
+        totalDoneSets += Math.min(calc.setsNum, doneSets);
         totalPts += calc.points;
         totalKcal += calc.kcal;
         if (done) doneTodayCount++;
-        return { it, ex, calc, done };
+        return { it, ex, calc, doneSets, leftSets, done, partial };
       }).filter(Boolean);
 
-      const donePct = (isToday && resolvedItems.length > 0) ? Math.round((doneTodayCount / resolvedItems.length) * 100) : 0;
+      const donePct = (isToday && totalSets > 0) ? Math.min(100, Math.round((totalDoneSets / totalSets) * 100)) : 0;
 
       const weekStripHtml = abbrs.map((ab, i) => {
         const dk = String(i);
@@ -11295,18 +11365,30 @@
             <button type="button" id="plan-empty-tpl" class="btn-secondary" style="padding:9px 14px;font-size:13px;">✨ Шаблоны</button>
           </div>
         </div>
-      ` : resolvedItems.map(({ it, ex, calc, done }, idx) => {
+      ` : resolvedItems.map(({ it, ex, calc, doneSets, leftSets, done, partial }, idx) => {
         const eqMeta = getEquipmentMeta(ex.eq);
         const unitLbl = ex.isTimed ? 'сек' : 'повт.';
         const stepDelta = ex.isTimed ? 5 : 1;
+        const borderStyle = partial ? 'border-color:rgba(217,164,65,0.6);' : '';
+        const setsBadgeHtml = isToday
+          ? (done
+              ? `<span class="pill" style="padding:2px 8px;font-size:10.5px;font-weight:800;background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;">✓ Готово (${doneSets}/${it.sets})</span>`
+              : (partial
+                  ? `<span class="pill" style="padding:2px 8px;font-size:10.5px;font-weight:800;background:var(--sand-bg);border-color:var(--sand-border);color:var(--sand-text);">Осталось: ${leftSets} подх. (${doneSets}/${it.sets})</span>`
+                  : `<span class="pill" style="padding:2px 8px;font-size:10.5px;font-weight:700;">Осталось: ${leftSets} подх.</span>`))
+          : `<span class="pill" style="padding:2px 8px;font-size:10.5px;font-weight:700;">План: ${it.sets} подх.</span>`;
+        const logBtnText = done ? '✓ Выполнено' : (partial ? `✓ Доделать (${leftSets})` : '✓ Выполнить');
         return `
-          <div class="plan-item-card${done ? ' done-today' : ''}">
+          <div class="plan-item-card${done ? ' done-today' : ''}" style="${borderStyle}">
             <div class="row" style="gap:10px;align-items:flex-start;">
               <canvas class="plan-mini-canvas" data-anim="${esc(ex.anim || 'squat')}" data-eq="${esc(ex.eq || '')}" data-ex="${esc(ex.id)}" width="120" height="80"></canvas>
               <div style="min-width:0;flex:1;cursor:pointer;" class="plan-open-ex" data-ex="${esc(ex.id)}">
                 <div style="font-weight:800;font-size:13.5px;line-height:1.25;"><span style="color:var(--text-muted);">${idx + 1}.</span> <span>${esc(getExName(ex))}</span></div>
                 <div class="hint" style="font-size:11.5px;margin-top:3px;">${eqMeta.icon} ${esc(getGroupLabel(ex.group))}</div>
-                <div style="font-size:11.5px;font-weight:800;color:var(--accent);margin-top:3px;">+${calc.points} ${esc(t('pts_short'))} · ${calc.kcal} ${esc(t('kcal_short'))}</div>
+                <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center;">
+                  <span style="font-size:11.5px;font-weight:800;color:var(--accent);">+${calc.points} ${esc(t('pts_short'))} · ${calc.kcal} ${esc(t('kcal_short'))}</span>
+                  ${setsBadgeHtml}
+                </div>
               </div>
               <div class="row" style="gap:4px;flex-shrink:0;">
                 <button type="button" class="plan-icon-btn plan-move-up" data-uid="${esc(it.uid)}" ${idx === 0 ? 'disabled' : ''} title="Выше">↑</button>
@@ -11327,7 +11409,7 @@
                   <button type="button" class="plan-step-btn plan-sets-inc" data-uid="${esc(it.uid)}">+</button>
                 </div>
               </div>
-              <button type="button" class="pill plan-log-one" data-uid="${esc(it.uid)}" style="padding:6px 11px;font-size:12px;font-weight:800;${done ? 'background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;' : 'background:var(--accent);color:var(--accent-text);border-color:var(--accent);'}">${done ? '✓ Выполнено' : '✓ Выполнить'}</button>
+              <button type="button" class="pill plan-log-one" data-uid="${esc(it.uid)}" data-left="${leftSets}" data-done="${done ? '1' : '0'}" style="padding:6px 11px;font-size:12px;font-weight:800;${done ? 'background:rgba(46,160,67,0.16);border-color:rgba(46,160,67,0.55);color:#2ea043;' : 'background:var(--accent);color:var(--accent-text);border-color:var(--accent);'}">${logBtnText}</button>
             </div>
           </div>
         `;
@@ -11387,7 +11469,7 @@
             <div class="col" style="gap:5px;">
               <div class="between" style="font-size:12px;font-weight:700;">
                 <span>Выполнено сегодня</span>
-                <span style="color:var(--accent);">${doneTodayCount} из ${resolvedItems.length} (${donePct}%)</span>
+                <span style="color:var(--accent);">${totalDoneSets} из ${totalSets} подх. (${donePct}%)</span>
               </div>
               <div class="progress-track"><div class="progress-fill" style="width:${donePct}%;"></div></div>
             </div>
@@ -11586,7 +11668,10 @@
       box.querySelectorAll('.plan-log-one').forEach(b => b.addEventListener('click', () => {
         const it = day.items.find(x => x.uid === b.dataset.uid);
         if (!it) return;
-        logPlannedExerciseItem(it, false);
+        const left = Number(b.dataset.left) || 0;
+        const isAlreadyDone = b.dataset.done === '1';
+        const setsToLog = (!isAlreadyDone && left > 0) ? left : it.sets;
+        logPlannedExerciseItem(it, false, setsToLog);
         renderPlan();
       }));
 
@@ -11594,8 +11679,8 @@
       if (logAllBtn) {
         logAllBtn.addEventListener('click', () => {
           let sumPts = 0, sumKcal = 0, bonusMsg = '';
-          remainingToday.forEach(({ it }) => {
-            const res = logPlannedExerciseItem(it, true);
+          remainingToday.forEach(({ it, leftSets }) => {
+            const res = logPlannedExerciseItem(it, true, leftSets > 0 ? leftSets : it.sets);
             if (res) { sumPts += res.points; sumKcal += res.kcal; if (res.extra) bonusMsg = res.extra; }
           });
           saveState();
